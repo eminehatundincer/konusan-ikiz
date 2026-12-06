@@ -1,0 +1,11 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Çalışma sırasında oluşan veritabanı (her çalıştırmada yeniden oluşur)
+gecmis.db
+
+# Kişisel dosyalar
+ekran_goruntuleri/
+GUNLUK.md

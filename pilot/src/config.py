@@ -6,4 +6,4 @@ AUTH = ("ditto", "ditto")          # Ditto docker kurulumunun varsayılan kullan
 THING_ID = "fabrika:pompa-01"
 
 # Simülatörün yazdığı, MCP sunucusunun okuduğu geçmiş veri
-DB_PATH = Path(__file__).parent / "gecmis.db"
+DB_PATH = Path(__file__).resolve().parent.parent / "gecmis.db"   # pilot/gecmis.db

@@ -1,0 +1,10 @@
+# MQTT broker. Eclipse Ditto ayrı olarak kendi docker compose kurulumuyla çalışır.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: sebeke-mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped

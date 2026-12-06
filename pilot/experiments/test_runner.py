@@ -13,12 +13,12 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-PROJE = Path(__file__).parent
+PROJE = Path(__file__).resolve().parent.parent   # pilot/
 DB = PROJE / "gecmis.db"
 import sys
-EK = ("_" + sys.argv[1]) if len(sys.argv) > 1 else ""   # örn. "v2" -> test_sonuclari_v2.md
-SONUC_MD = PROJE / f"test_sonuclari{EK}.md"
-SONUC_JSONL = PROJE / f"test_sonuclari{EK}.jsonl"
+ETIKET = sys.argv[1] if len(sys.argv) > 1 else "deneme"   # örn. "v3" -> results/sonuclar_v3.md
+SONUC_MD = PROJE / "results" / f"sonuclar_{ETIKET}.md"
+SONUC_JSONL = PROJE / "results" / f"sonuclar_{ETIKET}.jsonl"
 os.environ["PATH"] += os.pathsep + str(Path.home() / ".local" / "bin")
 CLAUDE = shutil.which("claude")
 
@@ -135,7 +135,7 @@ def main():
     if not d or d["yas_sn"] > 5:
         print("HATA: Simülatör çalışmıyor gibi görünüyor. Önce simulator.py'yi başlat.")
         return
-    SONUC_MD.write_text(f"# Test sonuçları{EK} ({datetime.now():%Y-%m-%d %H:%M})\n", encoding="utf-8")
+    SONUC_MD.write_text(f"# Test sonuçları: {ETIKET} ({datetime.now():%Y-%m-%d %H:%M})\n", encoding="utf-8")
     SONUC_JSONL.write_text("", encoding="utf-8")
     print("Testler başlıyor. Simülatörü KAPATMA. Toplam 10-20 dakika sürebilir.")
 

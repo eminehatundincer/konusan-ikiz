@@ -1,0 +1,15 @@
+{
+  "aciklama": "Arıza zaman çizelgesi (simülasyon saati). Gün bittiğinde senaryo baştan tekrarlar. Bu dosya 'gerçek dünyayı' tanımlar; ikiz modeli ve arayüz bundan habersizdir.",
+  "arizalar": [
+    {"baslangic": "08:30", "bitis": "11:30", "tip": "kacak",          "hedef": "J5", "siddet": 0.004,
+     "not": "Mahalle B2'de boru kaçağı: debi artar, basınç biraz düşer"},
+    {"baslangic": "10:00", "bitis": "16:00", "tip": "pompa_asinma",   "hedef": "P2", "oran": 0.85,
+     "not": "P2 çarkında aşınma: basma yüksekliği %15 düşer"},
+    {"baslangic": "13:00", "bitis": "14:30", "tip": "sensor_sustu",   "hedef": "S3",
+     "not": "Mahalle B basınç sensörü veri göndermeyi keser"},
+    {"baslangic": "17:00", "bitis": "19:00", "tip": "sensor_takildi", "hedef": "S2",
+     "not": "Mahalle A2 basınç sensörü aynı değeri göndermeye devam eder (zaman damgası taze)"},
+    {"baslangic": "20:00", "bitis": "23:30", "tip": "sensor_kaymasi", "hedef": "S5", "bar_saat": 0.4,
+     "not": "Mahalle C basınç sensöründe kalibrasyon kayması: değer saatte 0,4 bar sapar"}
+  ]
+}

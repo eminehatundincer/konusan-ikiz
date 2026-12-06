@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Su Şebekesi Dijital İkizi</title>
+<link rel="stylesheet" href="/static/stil.css">
+</head>
+<body>
+<header>
+  <div class="baslik">
+    <strong>SU ŞEBEKESİ DİJİTAL İKİZİ</strong>
+    <span class="alt">Pompa istasyonu, depo ve 5 mahalle bölgesi</span>
+  </div>
+  <div class="durum-cubugu">
+    <div class="kutu"><span class="etiket">SİM. SAATİ</span><span id="sim-saat" class="deger">--:--</span></div>
+    <div class="kutu"><span class="etiket">DITTO</span><span id="baglanti" class="deger">bekleniyor</span></div>
+    <div class="kutu"><span class="etiket">AKTİF ALARM</span><span id="alarm-sayisi" class="deger">0</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="panel harita-panel">
+    <div class="panel-baslik">ŞEBEKE ŞEMASI <span class="ipucu">Ayrıntı için bir varlığa tıklayın</span></div>
+    <svg id="harita" viewBox="0 170 1260 780" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="lejant">
+      <span><i class="l-calisiyor"></i>Pompa çalışıyor</span>
+      <span><i class="l-durdu"></i>Pompa durdu</span>
+      <span><i class="l-uyari"></i>Uyarı</span>
+      <span><i class="l-kritik"></i>Kritik</span>
+      <span><i class="l-bayat"></i>Veri yok / şüpheli</span>
+    </div>
+  </section>
+
+  <aside>
+    <section class="panel alarm-panel">
+      <div class="panel-baslik">ALARMLAR</div>
+      <ul id="alarmlar"><li class="bos">Aktif alarm yok</li></ul>
+    </section>
+    <section class="panel asistan-panel">
+      <div class="panel-baslik">YAPAY ZEKÂ ASİSTANI</div>
+      <div class="asistan-govde">
+        <p class="bos">Asistan 3. aşamada bağlanacak. Operatör sorularını ikizin MCP araçlarıyla yanıtlayacak; önerdiği komutlar operatör onayı olmadan uygulanmayacak.</p>
+      </div>
+      <form class="asistan-giris"><input disabled placeholder="Örn: P2'de ne oluyor?"><button disabled>Sor</button></form>
+    </section>
+  </aside>
+
+  <section class="panel detay-panel">
+    <div class="panel-baslik">VARLIK AYRINTISI <span id="detay-ad" class="ipucu"></span></div>
+    <div class="detay-govde">
+      <table id="detay-tablo"><tr><td class="bos">Haritadan bir varlık seçin.</td></tr></table>
+      <div class="trend">
+        <svg id="trend" viewBox="0 0 640 200" preserveAspectRatio="none"></svg>
+        <div class="trend-lejant"><span class="t-olcum">━ ölçüm</span><span class="t-beklenen">┅ model beklentisi</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/static/uygulama.js"></script>
+</body>
+</html>

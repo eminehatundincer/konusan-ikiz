@@ -12,3 +12,6 @@ GUNLUK.md
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Demo kaydının ham hali (depoda sıkıştırılmışı var: kareler.jsonl.gz)
+sebeke-ikizi/demo/kayit/kareler.jsonl

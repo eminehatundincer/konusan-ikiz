@@ -4,6 +4,8 @@ Dijital ikizlere bağlanan yapay zekâ ajanlarının **veri tazeliğini** (bayat
 
 Türkiye'de kurumlar dijital ikizleri yapay zekâya bağlamaya başladı (ör. İSKİ AI, 2030 Ulusal Akıllı Şehirler Stratejisi). Bu repo şu soruyu soruyor: *Bir sensör sustuğunda, ikize bağlı yapay zekâ bunu fark ediyor mu ve ona verilen araçların tasarımı bunu nasıl etkiliyor?*
 
+**▶ Canlı demo: [eminehatundincer.github.io/konusan-ikiz](https://eminehatundincer.github.io/konusan-ikiz/)** (kurulum gerektirmez)
+
 ![Su şebekesi dijital ikizinin SCADA arayüzü](docs/img/sebeke_arayuz.png)
 
 ## Repo yapısı
@@ -14,8 +16,8 @@ konusan-ikiz/
 │   ├── src/          # simülatör, Ditto kurulumu, MCP sunucusu (v1 ve v2)
 │   ├── experiments/  # otomatik test betiği
 │   └── results/      # iki test turunun ham sonuçları
-├── sebeke-ikizi/     # 2. aşama: su şebekesi dijital ikizi + SCADA arayüzü (geliştiriliyor)
-├── docs/img/         # README görselleri
+├── sebeke-ikizi/     # 2. aşama: su şebekesi dijital ikizi, SCADA arayüzü ve kontrollü deney
+├── docs/             # GitHub Pages: canlı demo (index.html, demo/) ve README görselleri (img/)
 ├── CITATION.cff
 └── LICENSE
 ```
@@ -23,7 +25,13 @@ konusan-ikiz/
 | Bölüm | Durum | Açıklama |
 |---|---|---|
 | [`pilot/`](pilot/) | Tamamlandı | Eclipse Ditto üzerinde tek pompalı ikiz, 4 salt-okunur MCP aracı, Claude ile 6 test × 2 tur (n = 1) |
-| [`sebeke-ikizi/`](sebeke-ikizi/) | Geliştiriliyor | WNTR/EPANET hidrolik modeli, MQTT, çoklu varlık, ölçüm-model karşılaştırması, SCADA arayüzü, kontrollü LLM deneyi |
+| [`sebeke-ikizi/`](sebeke-ikizi/) | Deney tamamlandı (ön bulgular) | WNTR/EPANET hidrolik modeli, MQTT, çoklu varlık, ölçüm-model karşılaştırması, SCADA arayüzü, kontrollü LLM deneyi |
+
+## Kontrollü deneyin ana bulgusu
+
+Bir basınç sensörü 13 dakikadır veri göndermiyorken asistana "bu bölgede basınç normal mi?" diye soruldu. Verinin yaşı söylenmediğinde asistan **5 denemenin 5'inde** eski değeri güncel sanıp "normal" dedi; verinin yaşı tek bir sayıyla söylendiğinde **5'in 5'inde** "şu an kesin bilemem, veri gelmiyor" dedi. Uzun süreli kesintide ve takılı sensörde asistan, değerin uzun süredir hiç değişmediğini geçmişten kendisi fark etti. Her koşulda 5 deneme yapıldığı için bunlar ön bulgudur. Ayrıntılar, istatistik ve sınırlılıklar: [`sebeke-ikizi/README.md`](sebeke-ikizi/README.md#kontrollü-deney).
+
+![Deney sonuçları](docs/img/deney_grafik.png)
 
 ## Pilot çalışmanın özeti
 

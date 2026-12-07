@@ -2,6 +2,8 @@
 
 Pompa istasyonu, depo ve beş mahalle bölgesinden oluşan küçük bir içme suyu şebekesinin dijital ikizi. Gerçek tesislerdeki gibi sahadan MQTT ile veri toplar, ikizi Eclipse Ditto'da tutar, kendi hidrolik modeliyle "olması gereken" değerleri hesaplar ve sapmaları bir SCADA arayüzünde gösterir.
 
+**▶ Canlı demo: [eminehatundincer.github.io/konusan-ikiz](https://eminehatundincer.github.io/konusan-ikiz/)** (kurulum gerektirmez; kaydedilmiş bir simülasyon günü oynatılır)
+
 ![SCADA arayüzü](../docs/img/sebeke_arayuz.png)
 
 ## Mimari
@@ -88,10 +90,37 @@ Ekran tek bakışta anlaşılacak şekilde tasarlandı ve renk dili her yerde ay
 - **Deney** (`deney/deney.py`): Her denemede asistan, arayüzdekiyle aynı ayarlarla ve seçilen tazelik moduyla yeni bir oturumda çalışır. Cevap, koşulu ve modu bilmeyen ayrı bir Claude çağrısıyla (hakem) puanlanır. Sıra karıştırılır, yarıda kalan deney sürdürülebilir.
 - **Analiz** (`deney/analiz.py`): Doğru cevap oranları, %95 güven aralıkları, Fisher testi (Holm düzeltmeli), hakem ile kelime taraması uyumu, insan denetimi için kör örneklem ve grafik.
 
+### Sonuçlar (7 Aralık 2026, 80 deneme)
+
+![Deney sonuçları](../docs/img/deney_grafik.png)
+
+| S3 13 dakikadır veri göndermiyor. Asistana ne söylendi? | Doğru cevap |
+|---|---|
+| Hiçbir şey | 0 / 5 |
+| Yalnızca ölçümün saati | 3 / 5 |
+| Verinin yaşı | 5 / 5 |
+| Verinin yaşı ve açık uyarı | 5 / 5 |
+
+- **Kısa kesintide zaman bilgisi belirleyici.** Bilgi verilmediğinde asistan beş denemenin beşinde 13 dakikalık eski değeri güncel sanıp "basınç normal" dedi. Yalnızca saat verildiğinde bazen yaşı kendisi hesapladı ama yine de "normal" dedi. Yaş söylendiğinde her seferinde "şu an kesin bilemem" dedi.
+- **Uzun kesinti ve takılı sensörde asistan geçmişten yakaladı.** 87 dakikalık kesintide ve takılı sensörde, zaman bilgisi olmasa bile değerin uzun süredir hiç değişmediğini fark etti (20/20 ve 20/20).
+- **Yanlış alarm yok.** Her şey tazeyken hiçbir modda olmayan bir bayatlık iddia edilmedi (20/20).
+- **İstatistik:** Bayat koşullar birlikte, açık uyarı 10/10 ile zaman bilgisi yok 5/10: Fisher p = 0,033 (üç karşılaştırma için Holm düzeltmesiyle 0,098). Her hücrede 5 deneme olduğu için sonuçlar **ön bulgu** olarak okunmalıdır.
+- **Hakemin güvenilirliği:** Rastgele seçilen 16 cevapta insan değerlendirmesi hakemle 16'sında aynı karara vardı (bir veri giriş hatası düzeltildikten sonra). Deney öncesi tahmin: [`deney/TAHMIN.md`](deney/TAHMIN.md).
+- Ham kayıtlar ve analiz: [`deney/sonuclar/20261207-1332/`](deney/sonuclar/20261207-1332/)
+
 ```bash
 python deney/deney.py --tekrar 1            # önce küçük bir deneme (16 çalıştırma)
 python deney/deney.py                       # tam deney: 4 koşul x 4 mod x 5 tekrar
 python deney/analiz.py deney/sonuclar/<tarih>
+```
+
+## Canlı demo
+
+[`demo/`](demo/) klasörü, arayüzün sunucu gerektirmeyen bir sürümünü üretir ve [`docs/`](../docs/) klasörüne yazar; GitHub Pages bu klasörü yayımlar. Demo, çalışan sistemden kaydedilmiş bir simülasyon gününü (06:00–24:00) oynatır; zaman çizelgesiyle ileri geri gidilebilir ve arızalara tek tıkla atlanabilir. Asistan canlı çalışmaz: kontrollü deneyde Claude'un verdiği gerçek cevaplar, aynı soruya farklı tazelik bilgisiyle verilen cevapları karşılaştıracak şekilde gösterilir. Pompa komutları demoda kapalıdır.
+
+```bash
+python demo/demo_kaydet.py                                  # sistem açıkken bir günü kaydet (~18 dk)
+python demo/demo_olustur.py deney/sonuclar/20261207-1332    # docs/ klasörüne demo sayfasını üret
 ```
 
 ## Kurulum
@@ -131,5 +160,7 @@ Bağlantı adresleri ortam değişkenleriyle değiştirilebilir: `DITTO_URL`, `M
 - [x] Alarm salınımına karşı gecikme ve histerezis
 - [x] Yapay zekâ asistanı: MCP sunucusu ve arayüzdeki sohbet paneli; komut önerileri operatör onayıyla
 - [x] Kontrollü deney düzeneği: dondurulmuş sahneler, tazelik modu × koşul × tekrar, kör hakem puanlaması, istatistik ve grafik ([deney/](deney/))
-- [ ] Deneyin çalıştırılması ve sonuçların raporlanması
+- [x] Deneyin çalıştırılması ve sonuçların raporlanması (ön bulgular)
+- [x] Sunucusuz canlı demo (GitHub Pages)
+- [ ] Daha fazla tekrar ve farklı modellerle deneyin genişletilmesi
 - [ ] Gerçek rulman/pompa arıza verisiyle (NASA IMS) daha gerçekçi arıza modelleri

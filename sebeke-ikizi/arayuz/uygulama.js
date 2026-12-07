@@ -1,5 +1,7 @@
 // SCADA arayüzü: şemayı çizer, WebSocket'ten gelen durumla günceller.
 const NS = "http://www.w3.org/2000/svg";
+// Demo modu: demo.js yüklenmişse veri canlı sunucudan değil, kaydedilmiş bir simülasyon gününden gelir
+const DEMO = window.DEMO || null;
 // sebeke.py koordinatları -> SVG birimi (yatayda geniş: şema geniş ekrana daha büyük sığsın)
 const P = (x, y) => [x * 11 + 40, y * 7.5];
 
@@ -180,10 +182,10 @@ function ozetiGuncelle() {
     `${pompalar.filter(p => p?.olcum.calisiyor).length} / ${pompalar.length}`;
 
   const bag = document.getElementById("baglanti");
-  const bagli = durum.baglanti === "bagli";
-  bag.textContent = bagli ? "Canlı" : "BAĞLANTI YOK";
+  const kayit = durum.baglanti === "kayit", bagli = durum.baglanti === "bagli";
+  bag.textContent = kayit ? "Kayıttan" : bagli ? "Canlı" : "BAĞLANTI YOK";
   bag.classList.toggle("canli", bagli);
-  bag.classList.toggle("kotu", !bagli);
+  bag.classList.toggle("kotu", !bagli && !kayit);
   const sayi = document.getElementById("alarm-sayisi");
   sayi.textContent = al.length;
   sayi.classList.toggle("var", al.length > 0);
@@ -270,8 +272,7 @@ function alarmlariCiz() {
 async function sec(id) {
   secili = id;
   try {
-    const r = await fetch(`/api/gecmis/${encodeURIComponent(id)}?n=600`);
-    const g = await r.json();
+    const g = DEMO ? DEMO.gecmis(id) : await (await fetch(`/api/gecmis/${encodeURIComponent(id)}?n=600`)).json();
     yerelGecmis[id] = g.map(x => ({ deger: x.deger, beklenen: x.beklenen, taze: x.yas != null && x.yas <= (durum?.bayat_esik_sn ?? 10), ts: x.ts }));
   } catch (e) { /* yerel geçmişle devam */ }
   if (durum) guncelle();
@@ -350,6 +351,7 @@ function komutDugmeleri(pompa) {
     kap.id = "komut-kap";
     document.getElementById("detay-tablo").after(kap);
   }
+  if (DEMO) { kap.innerHTML = pompa ? '<div class="meta">Demo modunda pompa komutları kapalıdır.</div>' : ""; return; }
   kap.innerHTML = pompa ? `<div class="meta">Operatör komutu (${pompa}):</div>
     <div class="komut-dugmeleri">
       <button data-eylem="calistir">Çalıştır</button><button data-eylem="durdur">Durdur</button>
@@ -441,6 +443,7 @@ function mesajEkle(sinif, html) {
 }
 
 async function sor(soru) {
+  if (DEMO) return DEMO.sor(soru);
   const giris = document.getElementById("soru"), dugme = document.getElementById("sor");
   giris.disabled = dugme.disabled = true;
   mesajEkle("kullanici", kacis(soru));
@@ -500,7 +503,7 @@ document.getElementById("asistan-form").addEventListener("submit", e => {
   const soru = giris.value.trim();
   if (soru) { giris.value = ""; sor(soru); }
 });
-document.querySelectorAll(".hizli button").forEach(b => b.addEventListener("click", () => sor(b.textContent)));
+document.querySelectorAll(".hizli button").forEach(b => b.addEventListener("click", () => sor(b.dataset.soru || b.textContent)));
 document.getElementById("yeni-konusma").addEventListener("click", () => {
   asistanOturumu = null;
   document.getElementById("sohbet").innerHTML = '<div class="karsilama"><p>Yeni konuşma başladı.</p></div>';
@@ -518,7 +521,8 @@ function baglan() {
 }
 
 (async () => {
-  harita = await (await fetch("/api/harita")).json();
+  harita = DEMO ? await DEMO.harita() : await (await fetch("/api/harita")).json();
   semayiCiz();
-  baglan();
+  if (DEMO) DEMO.baslat(d => { durum = d; guncelle(); });
+  else baglan();
 })();

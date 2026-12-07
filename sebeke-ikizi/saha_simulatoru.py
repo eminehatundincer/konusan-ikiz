@@ -36,7 +36,7 @@ class Saha:
         self.sim_sn = A.BASLANGIC_SAATI
         self.depo = S.TANK["baslangic"]
         self.p2_acik = False
-        self.p3_komut = False            # yedek pompa yalnızca operatör komutuyla çalışır
+        self.elle = {}                   # pompa -> True/False: operatörün elle verdiği komut (yoksa otomatik)
         self.takili = {}                 # sensör -> takıldığı değer
         self.modeller = {}               # arıza kombinasyonu -> WNTR modeli (önbellek)
         self.depo_alan = 3.14159 * (S.TANK["cap"] / 2) ** 2
@@ -52,15 +52,23 @@ class Saha:
         self.mqtt.subscribe(f"{A.MQTT_KOK}/komut/#")
         self.mqtt.loop_start()
 
-    # -- operatör komutları (ör. yedek pompayı devreye al) --
+    # -- operatör komutları: sebeke/komut/pompa-P2  {"mod": "acik" | "kapali" | "otomatik"} --
     def _komut(self, client, userdata, msg):
         try:
             veri = json.loads(msg.payload)
-        except json.JSONDecodeError:
+            pompa = msg.topic.rsplit("pompa-", 1)[1]
+        except (json.JSONDecodeError, IndexError):
             return
-        if msg.topic.endswith("/pompa-P3"):
-            self.p3_komut = bool(veri.get("calistir"))
-            print(f"KOMUT: P3 {'devreye alındı' if self.p3_komut else 'durduruldu'}")
+        if pompa not in S.POMPALAR:
+            return
+        mod = veri.get("mod")
+        if mod == "otomatik":
+            self.elle.pop(pompa, None)
+        elif mod in ("acik", "kapali"):
+            self.elle[pompa] = mod == "acik"
+        else:
+            return
+        print(f"KOMUT: {pompa} -> {mod}")
 
     def _model(self, arizalar):
         asinma = {a["hedef"]: a["oran"] for a in arizalar if a["tip"] == "pompa_asinma"}
@@ -87,7 +95,8 @@ class Saha:
             self.p2_acik = True
         elif self.depo > S.P2_KAPA_SEVIYE:
             self.p2_acik = False
-        durum = {"P1": True, "P2": self.p2_acik, "P3": self.p3_komut}
+        durum = {"P1": True, "P2": self.p2_acik, "P3": False}   # otomatik kontrol
+        durum.update(self.elle)                                  # elle verilen komutlar önceliklidir
 
         r = S.anlik_coz(self._model(arizalar), gun_sn, self.depo, durum)
 
@@ -101,7 +110,7 @@ class Saha:
         kayma = {a["hedef"]: a for a in arizalar if a["tip"] == "sensor_kaymasi"}
 
         for p in S.POMPALAR:
-            self._yayinla(f"pompa-{p}", {"calisiyor": durum[p],
+            self._yayinla(f"pompa-{p}", {"calisiyor": durum[p], "mod": "elle" if p in self.elle else "otomatik",
                                          "debi_Ls": round(r["pompa_debi_Ls"][p] * random.gauss(1, 0.01), 2)}, ts)
         self._yayinla("depo-T1", {"seviye_m": round(self.depo + random.gauss(0, 0.01), 3)}, ts)
         self._yayinla("debimetre-F1", {"debi_Ls": round(r["ana_hat_debi_Ls"] * random.gauss(1, 0.01), 2)}, ts)

@@ -7,6 +7,7 @@
 Durdurmak için Ctrl+C.
 """
 import os
+import socket
 import subprocess
 import sys
 import threading
@@ -28,7 +29,25 @@ def aktar(ad, surec):
         print(f"[{ad}] {satir}", end="", flush=True)
 
 
+def on_kontrol():
+    """Ditto ve Mosquitto erişilebilir mi? Değilse ne yapılacağını söyle."""
+    sorunlar = []
+    for ad, host, port, cozum in [
+        ("Eclipse Ditto", "localhost", 8080,
+         "Docker Desktop'ı açın, sonra ditto/deployment/docker klasöründe: docker compose up -d  (1-2 dk bekleyin)"),
+        ("Mosquitto (MQTT)", A.MQTT_HOST, A.MQTT_PORT, "sebeke-ikizi klasöründe: docker compose up -d"),
+    ]:
+        try:
+            socket.create_connection((host, port), timeout=2).close()
+        except OSError:
+            sorunlar.append(f"  - {ad} ({host}:{port}) çalışmıyor.\n    Çözüm: {cozum}")
+    if sorunlar:
+        print("Başlatılamadı:\n" + "\n".join(sorunlar))
+        sys.exit(1)
+
+
 def main():
+    on_kontrol()
     if "--ikizleri-koru" not in sys.argv:
         subprocess.run([sys.executable, "ikizleri_olustur.py"], cwd=A.KLASOR, check=True)
 

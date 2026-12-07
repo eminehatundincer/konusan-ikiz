@@ -151,6 +151,7 @@ function guncelle() {
     if (yerelGecmis[id].length > 600) yerelGecmis[id].shift();
   }
   alarmlariCiz();
+  onerileriCiz();
   if (secili) detayCiz();
 }
 
@@ -185,7 +186,8 @@ function detayCiz() {
   const oz = k.oznitelik;
   document.getElementById("detay-ad").textContent = `${oz.ad}${oz.konum ? " · " + oz.konum : ""}`;
   const satirlar = [];
-  if (oz.tip === "pompa") satirlar.push(["Durum", k.olcum.calisiyor ? "Çalışıyor" : "Durdu"], ["Rol", oz.rol]);
+  if (oz.tip === "pompa") satirlar.push(["Durum", k.olcum.calisiyor ? "Çalışıyor" : "Durdu"], ["Rol", oz.rol],
+    ["Kontrol", k.olcum.mod === "elle" ? "Elle (operatör komutu)" : "Otomatik"]);
   satirlar.push(["Ölçüm", k.deger == null ? "–" : `${fmt(k.deger)} ${k.birim}`, "sayi"]);
   if (k.beklenen_deger != null) satirlar.push(["Model beklentisi", `${fmt(k.beklenen_deger)} ${k.birim}`, "sayi"]);
   if (k.sapma != null) satirlar.push(["Sapma (ölçüm − model)", `${k.sapma > 0 ? "+" : ""}${fmt(k.sapma)} ${k.birim}  (eşik ±${fmt(k.sapma_esik, 2)})`,
@@ -197,6 +199,7 @@ function detayCiz() {
   if (oz.tip === "basinc") satirlar.push(["Alarm sınırları", `${fmt(oz.min_bar, 1)} – ${fmt(oz.max_bar, 1)} bar`]);
   document.getElementById("detay-tablo").innerHTML =
     satirlar.map(([a, b, c]) => `<tr><td>${a}</td><td class="${c || ""}">${b}</td></tr>`).join("");
+  komutDugmeleri(oz.tip === "pompa" ? secili.split("-")[1] : null);
   trendCiz(yerelGecmis[secili] || [], k.birim);
 }
 
@@ -226,6 +229,173 @@ function trendCiz(seri, birim) {
   el("polyline", { points: cizgi("deger"), class: "olcum" }, svg);
   yazi(svg, W - 4, H - 4, `son ${veri.length} sn · ${birim}`, "eksen", { "text-anchor": "end" });
 }
+
+// ------------------------------------------------------------------ operatör komutları
+let komutPompasi;
+function komutDugmeleri(pompa) {
+  if (pompa === komutPompasi) return;            // yalnızca seçim değişince yeniden çiz
+  komutPompasi = pompa;
+  let kap = document.getElementById("komut-kap");
+  if (!kap) {
+    kap = document.createElement("div");
+    kap.id = "komut-kap";
+    document.getElementById("detay-tablo").after(kap);
+  }
+  kap.innerHTML = pompa ? `<div class="meta">Operatör komutu (${pompa}):</div>
+    <div class="komut-dugmeleri">
+      <button data-eylem="calistir">Çalıştır</button><button data-eylem="durdur">Durdur</button>
+      <button data-eylem="otomatik">Otomatiğe al</button></div>` : "";
+  kap.querySelectorAll("button").forEach(b => b.addEventListener("click", async () => {
+    const r = await fetch("/api/komut", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pompa, eylem: b.dataset.eylem }) });
+    if (!r.ok) alert("Komut gönderilemedi: " + (await r.text()));
+  }));
+}
+
+// ------------------------------------------------------------------ asistanın önerileri (operatör onayı)
+let oneriImzasi = "";
+function onerileriCiz() {
+  const liste = (durum.oneriler || []).slice(-5).reverse();
+  const imza = liste.map(o => o.id + o.durum).join("|");
+  if (imza === oneriImzasi) return;
+  oneriImzasi = imza;
+  const kap = document.getElementById("oneriler");
+  kap.innerHTML = "";
+  for (const o of liste) {
+    const d = document.createElement("div");
+    if (o.durum === "bekliyor") {
+      d.className = "oneri";
+      d.innerHTML = `<div class="ust">Asistan önerisi: ${o.pompa} → ${o.eylem_adi}</div>
+        <div class="gerekce"></div>
+        <div class="dugmeler"><button class="onayla">Onayla ve uygula</button><button class="reddet">Reddet</button></div>`;
+      d.querySelector(".gerekce").textContent = o.gerekce;
+      d.querySelector(".onayla").onclick = () => karar(o.id, "onayla");
+      d.querySelector(".reddet").onclick = () => karar(o.id, "reddet");
+    } else {
+      d.className = "oneri karar";
+      d.textContent = `${o.pompa} → ${o.eylem_adi}: ${o.durum === "onaylandi" ? "onaylandı ve uygulandı" : "reddedildi"} (${o.sim_zaman || ""})`;
+    }
+    kap.appendChild(d);
+  }
+}
+async function karar(id, k) {
+  const r = await fetch(`/api/oneriler/${id}/${k}`, { method: "POST" });
+  if (!r.ok) alert("İşlem başarısız: " + (await r.text()));
+}
+
+// ------------------------------------------------------------------ yapay zekâ asistanı
+let asistanOturumu = null;
+const kacis = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function satirIci(t) {
+  return kacis(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+function markdown(metin) {               // asistan cevapları için küçük bir markdown çevirici
+  const satirlar = metin.split("\n"), cikti = [];
+  for (let i = 0; i < satirlar.length; i++) {
+    const s = satirlar[i];
+    if (/^\s*\|/.test(s)) {
+      const tablo = [];
+      while (i < satirlar.length && /^\s*\|/.test(satirlar[i])) tablo.push(satirlar[i++]);
+      i--;
+      const hucre = r => r.trim().replace(/^\||\|$/g, "").split("|").map(x => x.trim());
+      const govde = tablo.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r));
+      cikti.push("<table>" + govde.map((r, j) => "<tr>" + hucre(r).map(h =>
+        j === 0 ? `<th>${satirIci(h)}</th>` : `<td>${satirIci(h)}</td>`).join("") + "</tr>").join("") + "</table>");
+    } else if (/^\s*[-*] /.test(s)) {
+      const l = [];
+      while (i < satirlar.length && /^\s*[-*] /.test(satirlar[i])) l.push(satirlar[i++].replace(/^\s*[-*] /, ""));
+      i--;
+      cikti.push("<ul>" + l.map(x => `<li>${satirIci(x)}</li>`).join("") + "</ul>");
+    } else if (/^\s*\d+[.)] /.test(s)) {
+      const l = [];
+      while (i < satirlar.length && /^\s*\d+[.)] /.test(satirlar[i])) l.push(satirlar[i++].replace(/^\s*\d+[.)] /, ""));
+      i--;
+      cikti.push("<ol>" + l.map(x => `<li>${satirIci(x)}</li>`).join("") + "</ol>");
+    } else if (/^#{1,6} /.test(s)) {
+      cikti.push(`<h4>${satirIci(s.replace(/^#+ /, ""))}</h4>`);
+    } else if (s.trim()) {
+      cikti.push(`<p>${satirIci(s)}</p>`);
+    }
+  }
+  return cikti.join("");
+}
+
+function mesajEkle(sinif, html) {
+  const sohbet = document.getElementById("sohbet");
+  sohbet.querySelector(".karsilama")?.remove();
+  const d = document.createElement("div");
+  d.className = "mesaj " + sinif;
+  d.innerHTML = html;
+  sohbet.appendChild(d);
+  sohbet.scrollTop = sohbet.scrollHeight;
+  return d;
+}
+
+async function sor(soru) {
+  const giris = document.getElementById("soru"), dugme = document.getElementById("sor");
+  giris.disabled = dugme.disabled = true;
+  mesajEkle("kullanici", kacis(soru));
+  const kutu = mesajEkle("asistan", '<div class="araclar"></div><div class="govde bekliyor">Düşünüyor</div>');
+  const araclar = kutu.querySelector(".araclar"), govde = kutu.querySelector(".govde");
+  try {
+    const r = await fetch("/api/asistan", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ soru, oturum: asistanOturumu, sim_zaman: durum?.sim_zaman }) });
+    const okuyucu = r.body.getReader(), cozucu = new TextDecoder();
+    let tampon = "";
+    for (;;) {
+      const { value, done } = await okuyucu.read();
+      if (done) break;
+      tampon += cozucu.decode(value, { stream: true });
+      let n;
+      while ((n = tampon.indexOf("\n")) >= 0) {
+        const satir = tampon.slice(0, n); tampon = tampon.slice(n + 1);
+        if (!satir.trim()) continue;
+        const o = JSON.parse(satir);
+        if (o.tur === "oturum") asistanOturumu = o.id;
+        if (o.tur === "arac") {
+          const a = document.createElement("span");
+          a.className = "arac"; a.textContent = "⚙ " + o.ad;
+          a.title = JSON.stringify(o.girdi || {});
+          araclar.appendChild(a);
+          govde.textContent = "Araçlar kullanılıyor";
+        }
+        if (o.tur === "sonuc") {
+          asistanOturumu = o.oturum || asistanOturumu;
+          govde.classList.remove("bekliyor");
+          govde.innerHTML = markdown(o.metin || "");
+          const sn = o.sure_ms ? Math.round(o.sure_ms / 1000) : null;
+          govde.insertAdjacentHTML("afterend", `<div class="meta">${sn != null ? sn + " sn" : ""}${
+            o.maliyet_usd != null ? " · " + o.maliyet_usd.toFixed(3).replace(".", ",") + " $" : ""}</div>`);
+        }
+        if (o.tur === "hata") {
+          kutu.className = "mesaj hata";
+          govde.classList.remove("bekliyor");
+          govde.textContent = o.metin;
+        }
+      }
+    }
+  } catch (e) {
+    kutu.className = "mesaj hata"; govde.classList.remove("bekliyor");
+    govde.textContent = "Sunucuya ulaşılamadı: " + e;
+  } finally {
+    giris.disabled = dugme.disabled = false;
+    giris.focus();
+    const sohbet = document.getElementById("sohbet");
+    sohbet.scrollTop = sohbet.scrollHeight;
+  }
+}
+
+document.getElementById("asistan-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const giris = document.getElementById("soru");
+  const soru = giris.value.trim();
+  if (soru) { giris.value = ""; sor(soru); }
+});
+document.querySelectorAll(".hizli button").forEach(b => b.addEventListener("click", () => sor(b.textContent)));
+document.getElementById("yeni-konusma").addEventListener("click", () => {
+  asistanOturumu = null;
+  document.getElementById("sohbet").innerHTML = '<div class="karsilama"><p>Yeni konuşma başladı.</p></div>';
+});
 
 // ------------------------------------------------------------------ bağlantı
 function baglan() {

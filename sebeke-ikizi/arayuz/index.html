@@ -38,18 +38,31 @@
       <ul id="alarmlar"><li class="bos">Aktif alarm yok</li></ul>
     </section>
     <section class="panel asistan-panel">
-      <div class="panel-baslik">YAPAY ZEKÂ ASİSTANI</div>
-      <div class="asistan-govde">
-        <p class="bos">Asistan 3. aşamada bağlanacak. Operatör sorularını ikizin MCP araçlarıyla yanıtlayacak; önerdiği komutlar operatör onayı olmadan uygulanmayacak.</p>
+      <div class="panel-baslik">YAPAY ZEKÂ ASİSTANI <button id="yeni-konusma" class="baslik-dugme" type="button">Yeni konuşma</button></div>
+      <div id="oneriler"></div>
+      <div id="sohbet" class="asistan-govde">
+        <div class="karsilama">
+          <p>Şebeke hakkında soru sorun. Asistan ikizin araçlarını kullanır; önerdiği komutlar sizin onayınız olmadan uygulanmaz.</p>
+          <div class="hizli">
+            <button type="button">Şebekenin genel durumu nasıl?</button>
+            <button type="button">Aktif alarmları açıkla, olası nedenleri neler?</button>
+            <button type="button">P3'ü devreye alırsam basınçlar nasıl değişir?</button>
+          </div>
+        </div>
       </div>
-      <form class="asistan-giris"><input disabled placeholder="Örn: P2'de ne oluyor?"><button disabled>Sor</button></form>
+      <form id="asistan-form" class="asistan-giris" autocomplete="off">
+        <input id="soru" placeholder="Örn: F2'deki sapmanın nedeni ne olabilir?">
+        <button id="sor" type="submit">Sor</button>
+      </form>
     </section>
   </aside>
 
   <section class="panel detay-panel">
     <div class="panel-baslik">VARLIK AYRINTISI <span id="detay-ad" class="ipucu"></span></div>
     <div class="detay-govde">
-      <table id="detay-tablo"><tr><td class="bos">Haritadan bir varlık seçin.</td></tr></table>
+      <div class="detay-sol">
+        <table id="detay-tablo"><tr><td class="bos">Haritadan bir varlık seçin.</td></tr></table>
+      </div>
       <div class="trend">
         <svg id="trend" viewBox="0 0 640 200" preserveAspectRatio="none"></svg>
         <div class="trend-lejant"><span class="t-olcum">━ ölçüm</span><span class="t-beklenen">┅ model beklentisi</span></div>

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "sebeke": {
+      "command": "C:\\Users\\Asus\\Desktop\\konusan-ikiz\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Users\\Asus\\Desktop\\konusan-ikiz\\sebeke-ikizi\\mcp_sunucu.py"
+      ],
+      "env": {
+        "TAZELIK_MODU": "yas",
+        "PYTHONUTF8": "1"
+      }
+    }
+  }
+}

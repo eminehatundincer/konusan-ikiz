@@ -31,7 +31,9 @@ Pompa istasyonu, depo ve beş mahalle bölgesinden oluşan küçük bir içme su
 | `mqtt_ditto_koprusu.py` | MQTT telemetrisini ilgili Ditto ikizinin `olcum` özelliğine yazar |
 | `ikiz_modeli.py` | İkizin kendi fizik modeli: ölçülen depo seviyesi ve pompa durumlarıyla şebekeyi **arızasız** varsayarak çözer, sonucu `beklenen` özelliğine yazar |
 | `sunucu.py` | Ölçüm ile modeli karşılaştırır, veri tazeliğini ve alarmları hesaplar, geçmişi SQLite'a kaydeder, arayüze WebSocket ile gönderir |
-| `arayuz/` | SCADA ekranı: şebeke şeması, alarm listesi, varlık ayrıntısı ve trend grafiği |
+| `arayuz/` | SCADA ekranı: şebeke şeması, alarm listesi, varlık ayrıntısı, trend grafiği, asistan sohbeti ve öneri kartları |
+| `mcp_sunucu.py` | İkizi LLM'lere açan MCP sunucusu: salt-okunur araçlar ve operatör onayına sunan `komut_oner` |
+| `asistan.py` | Arayüzdeki sohbeti Claude Code'a (etkileşimsiz modda) bağlar, araç çağrılarını canlı aktarır, konuşmaları kaydeder |
 | `senaryo.json` | Günün hangi saatinde hangi arızanın olacağı. Yalnızca saha simülatörü okur |
 | `calistir.py` | Dört servisi tek komutla başlatır ve çıktılarını tek pencerede toplar |
 
@@ -52,6 +54,26 @@ Ditto'da 12 ikiz bulunur: 3 pompa (`P1` ana, `P2` depo seviyesine göre çalış
 ### Alarm kuralları
 
 `ayarlar.py` içinde tanımlıdır: veri `BAYAT_ESIK_SN` (10 sn) boyunca gelmezse kritik; basınç 2–8 bar dışına çıkarsa kritik; ölçüm ile model arasındaki fark basınçta 0,25 bar, debide 5 L/s'yi aşarsa uyarı; depo 1,5 m'nin altına inerse uyarı. Simülasyonda 1 gerçek saniye 1 dakikaya karşılık gelir (bir gün 24 dakika sürer).
+
+Sapma alarmlarında **alarm salınımını** (eşik çevresinde gidip gelen değerin alarmı sürekli açıp kapatması) önlemek için gecikme ve histerezis kullanılır: alarm, eşik 3 sn üst üste aşılınca açılır; sapma eşiğin %80'inin altında 5 sn kalınca kapanır. Aradaki ölü bantta alarm durumunu korur.
+
+## Yapay zekâ asistanı
+
+Arayüzün sağındaki panelden şebeke hakkında doğal dille soru sorulabilir. Asistan, [Claude Code](https://docs.claude.com/en/docs/claude-code)'u etkileşimsiz modda (`claude -p`) çalıştırır ve yalnızca `mcp_sunucu.py`'deki araçlara erişebilir; dosya, komut satırı ve web araçları kapalıdır. Hangi aracı çağırdığı sohbette canlı görünür.
+
+| Araç | Açıklama |
+|---|---|
+| `sebeke_durumu` | Tüm varlıkların ölçümü, model beklentisi, sapması ve tazelik bilgisi |
+| `aktif_alarmlar` | SCADA'nın aktif alarmları |
+| `varlik_gecmisi` | Bir varlığın son ölçümleri ve model beklentileri (en eskiden en yeniye) |
+| `pompa_senaryosu` | "Pompaları şöyle çalıştırırsam ne olur?" sorusunun hidrolik model tahmini; komut göndermez |
+| `komut_oner` | Bir pompa komutunu **operatörün onayına sunar**; kendisi uygulamaz |
+
+**Operatör onayı:** Asistanın önerdiği komutlar panelin üstünde bir kart olarak görünür ve yalnızca operatör **Onayla ve uygula** derse MQTT ile sahaya gönderilir. Operatör ayrıca bir pompaya tıklayıp ayrıntı panelinden doğrudan komut verebilir. Tüm öneriler, kararlar ve komutlar `veri/ikiz_gecmis.db` içindeki `komut` tablosuna kaydedilir.
+
+**Ön koşul:** Claude Code kurulu ve oturum açılmış olmalı (`claude --version` çalışmalı). Farklı bir yoldaysa `CLAUDE_KOMUTU` ortam değişkeniyle belirtilebilir; model `ASISTAN_MODELI` ile seçilebilir.
+
+**Araştırma için:** Araç çıktılarında tazelik bilgisinin biçimi `TAZELIK_MODU` ortam değişkeniyle seçilir: `yok` (zaman bilgisi ve "veri yok" alarmları verilmez), `ham` (ölçüm zaman damgası ve "şu an"), `yas` (hesaplanmış veri yaşı ve `taze_mi`, varsayılan), `uyari` (yaş + açık bayatlık uyarısı). Her konuşma; soru, kullanılan araçlar, cevap, süre, maliyet, tazelik modu ve simülasyon saatiyle birlikte `asistan` tablosuna kaydedilir. Gerçek arıza durumu `veri/saha_gercek.db` içindedir ve asistana hiçbir şekilde gösterilmez.
 
 ### Arayüz tasarımı
 
@@ -81,12 +103,17 @@ Bağlantı adresleri ortam değişkenleriyle değiştirilebilir: `DITTO_URL`, `M
 | `GET /api/gecmis/{ikiz}` | Bir ikizin son ölçümleri ve model beklentileri |
 | `GET /api/harita` | Şebeke yerleşimi |
 | `WS /ws` | Saniyede bir durum güncellemesi |
+| `POST /api/asistan` | Asistana soru (`{"soru", "oturum"}`); cevap satır satır JSON akışı olarak gelir |
+| `GET/POST /api/oneriler` | Operatör onayı bekleyen komut önerileri |
+| `POST /api/oneriler/{id}/onayla`, `/reddet` | Operatörün kararı; onaylanan komut sahaya gönderilir |
+| `POST /api/komut` | Operatörün doğrudan pompa komutu (`{"pompa": "P3", "eylem": "calistir"}`) |
 
 ## Yol haritası
 
 - [x] Hidrolik model, saha simülatörü, MQTT, Ditto'da çoklu ikiz
 - [x] Ölçüm-model karşılaştırması, tazelik ve alarmlar
 - [x] SCADA arayüzü
-- [ ] Yapay zekâ asistanı: MCP sunucusu ve arayüzdeki sohbet paneli; komut önerileri operatör onayıyla
+- [x] Alarm salınımına karşı gecikme ve histerezis
+- [x] Yapay zekâ asistanı: MCP sunucusu ve arayüzdeki sohbet paneli; komut önerileri operatör onayıyla
 - [ ] Kontrollü deney: tazelik bilgisinin biçimi × bayatlık süresi × model, tekrarlı denemeler ve önceden belirlenmiş puanlama
 - [ ] Gerçek rulman/pompa arıza verisiyle (NASA IMS) daha gerçekçi arıza modelleri

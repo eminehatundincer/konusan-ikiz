@@ -29,6 +29,16 @@ BAYAT_ESIK_SN = 10                  # gerçek saniye: bu kadar süre veri gelmez
 # Ölçüm ile modelin beklentisi arasındaki fark bu değerleri aşarsa "sapma" uyarısı
 SAPMA_ESIK = {"basinc": 0.25, "debi": 5.0, "pompa": 5.0}   # bar, L/s, L/s
 DEPO_DUSUK_M = 1.5
+# Alarm salınımını önlemek için gecikme ve histerezis (gerçek saniye)
+ALARM_ACMA_SN = 3                   # eşik bu kadar süre üst üste aşılınca alarm açılır
+ALARM_KAPAMA_ORAN = 0.8             # sapma eşiğin %80'inin altına inmeli...
+ALARM_KAPAMA_SN = 5                 # ...ve bu kadar süre orada kalmalı ki alarm kapansın
+
+# Yapay zekâ asistanı (Claude Code CLI ile çalışır)
+CLAUDE_KOMUTU = os.environ.get("CLAUDE_KOMUTU", "claude")
+ASISTAN_MODELI = os.environ.get("ASISTAN_MODELI")          # boşsa Claude Code'un varsayılanı
+TAZELIK_MODU = os.environ.get("TAZELIK_MODU", "yas")       # yok / ham / yas / uyari (bkz. mcp_sunucu.py)
+ASISTAN_ZAMAN_ASIMI_SN = 180
 
 # Arayüz
 SUNUCU_PORT = int(os.environ.get("SUNUCU_PORT", 3100))   # 3000 sık kullanıldığı için 3100

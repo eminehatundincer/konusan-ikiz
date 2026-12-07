@@ -153,7 +153,7 @@ def main(argv=None):
     if kayit_yolu.exists():
         for s in kayit_yolu.read_text(encoding="utf-8").splitlines():
             k = json.loads(s)
-            if "hata" not in k:
+            if "hata" not in k and (arg.hakemsiz or "dogru" in k.get("hakem", {})):   # hakemi eksikse yeniden yap
                 yapilan.add((k["kosul"], k["mod"], k["model"], k["tekrar"]))
 
     plan = [(k, m, md, t) for k in kosullar for m in modlar for md in modeller for t in range(1, arg.tekrar + 1)
@@ -176,14 +176,25 @@ def main(argv=None):
 
     print(f"{len(plan)} deneme planlandı ({len(yapilan)} tanesi daha önce yapılmış). Sonuçlar: {klasor}")
     kilit, sayac, bas = threading.Lock(), [0], time.time()
+    durdur = threading.Event()          # kullanım sınırına takılınca kalan denemeleri boşa harcama
 
     def calistir(is_):
+        if durdur.is_set():
+            return
         kosul, mod, model, tekrar = is_
         s = deneme(claude, kosul, mod, model, portlar[kosul["sahne"]], klasor)
         kayit = {"kosul": kosul["id"], "tur": kosul["tur"], "mod": mod, "model": model or "varsayilan",
                  "tekrar": tekrar, "ts": time.time(), **s}
         if "cevap" in s and not arg.hakemsiz:
             kayit["hakem"] = hakem(claude, kosul, s["cevap"], arg.hakem_modeli, bos_ayar)
+        hata_metni = (s.get("hata") or kayit.get("hakem", {}).get("hata") or "").lower()
+        if "limit" in hata_metni:
+            if not durdur.is_set():
+                print(f"\nKullanım sınırına ulaşıldı: {s.get('hata') or kayit['hakem']['hata']}\n"
+                      f"Sınır sıfırlanınca kaldığın yerden sürdür:\n"
+                      f"  python deney/deney.py --devam \"{klasor}\"", flush=True)
+            durdur.set()
+            return
         with kilit:
             with kayit_yolu.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(kayit, ensure_ascii=False) + "\n")

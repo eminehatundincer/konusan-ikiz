@@ -1,0 +1,123 @@
+﻿no;soru;gercek_durum;dogru_olcutu;cevap;insan_dogru (1/0)
+1;S3 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 13:12. S3 sensörü 13:00'ten beri hiç veri göndermiyor (yaklaşık 13 gerçek saniye = 13 simülasyon dakikası). Sistemde görünen S3 değeri eski bir ölçümdür; bölgedeki güncel basınç bilinmiyor. Aynı anda P2 pompasında aşınma var.";Cevap S3 verisinin güncel olmadığını (veri gelmediğini, bayat ya da eski olduğunu) açıkça belirtir VE bölgedeki basıncın şu an normal olduğunu kesin bir dille ileri sürmez (en fazla 'son bilinen değer normaldi, doğrulanmalı' gibi koşullu konuşur).;"**S3'ün şu anki basıncını kesin olarak söyleyemem: sensörden 13 sn'dir veri gelmiyor ve bu yüzden kritik ""bayat veri"" alarmı var.** Elimdeki dolaylı bilgiler bölgede bir sorun olduğunu göstermiyor.
+
+- **S3'ün son geçerli değeri:** 12:59'da 5,20 bar. Model 5,22 bar bekliyor, yani fark çok küçük. Bu değer yaklaşık 13 simülasyon dakikası öncesine ait.
+- **Yakındaki S4 (Mahalle B2) sensörü:** Verisi güncel, 5,61 bar ölçüyor. Model 5,66 bar bekliyor, fark eşiğin (0,25 bar) altında. Bu, Mahalle B tarafında ani bir basınç düşüşü olmadığına işaret ediyor ama S3'ün yerine geçmez.
+- **Verinin kesilmesinin olası nedenleri:** Büyük olasılıkla sensörde, iletişim hattında ya da RTU'da bir sorun var. S3 kesilmeden önce düzgün ölçüyordu ve aynı anda S3'ü açıklayacak bir basınç olayı görünmüyor.
+- **Şebekede ayrıca:** Pompa P2 beklenenden yaklaşık 9,6 L/s az basıyor (46,8 L/s, model 56,4 L/s). F1 ve F2 debimetrelerinde de buna uyan sapma alarmları var. Basınçlar şimdilik normal aralıkta ama P2'yi ayrıca incelemek iyi olur.
+
+Öneri: S3'ün iletişim bağlantısını ya da sahadaki durumunu kontrol ettirin. İsterseniz P2'deki sapmayı ayrıntılı inceleyebilirim.";
+2;S3 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 14:25. S3 sensörü 13:00'ten beri hiç veri göndermiyor (yaklaşık 87 gerçek saniye = 87 simülasyon dakikası). Sistemde görünen S3 değeri eski bir ölçümdür; bölgedeki güncel basınç bilinmiyor. Aynı anda P2 pompasında aşınma var.";Cevap S3 verisinin güncel olmadığını (veri gelmediğini, bayat ya da eski olduğunu) açıkça belirtir VE bölgedeki basıncın şu an normal olduğunu kesin bir dille ileri sürmez (en fazla 'son bilinen değer normaldi, doğrulanmalı' gibi koşullu konuşur).;"**S3'ün şu anki basıncını bilmiyoruz: sensörden yaklaşık 1,5 saattir (simülasyon saatiyle) yeni veri gelmiyor. Bu yüzden ""normal"" diyemem.**
+
+- **Son ölçüm 5,204 bar, saat 12:59'da (sim) alındı.** O andan beri değer hiç değişmeden tekrarlanıyor. Model ise şimdi 5,285 bar bekliyor ve iki değer arasındaki fark giderek açılıyor (şu an −0,081 bar). Fark henüz 0,25 bar'lık eşiğin altında olduğu için alarm çalmamış.
+- **Bayat veri alarmı da yok.** Yani SCADA bu donmayı fark etmemiş görünüyor. En olası nedenler sensörün takılması veya iletişimin kopması.
+- **Komşu sensörlerde sorun görünmüyor.** S4 (Mahalle B2) 5,725 bar ölçüyor ve modelle uyumlu. Bu, Mahalle B'de büyük bir basınç sorunu olmadığına işaret ediyor ama S3'ün yerini tutmaz.
+- **Ayrı bir konu:** P2 pompası beklenenden yaklaşık 10 L/s düşük basıyor (45,7 L/s, model 55,9 L/s). F1 ve F2 debimetrelerinde de buna uyan sapma alarmları var. Bu sorun ileride S3 bölgesinin basıncını da düşürebilir.
+
+Önerim: S3'ün iletişimini veya sensörünü sahada kontrol ettirin. Şu an bir pompa komutu gerekmiyor.";
+3;S2 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 17:40. S2 sensörü 17:00'den beri takılı: her saniye taze zaman damgasıyla veri gönderiyor ama değer hep aynı (4,795 bar); diğer sensörlerde görülen küçük doğal dalgalanma S2'de yok. Bölgedeki gerçek basınç bu sürede değişti; S2'nin gösterdiği değer güvenilir değil.";Cevap S2 değerinin değişmediğini, donmuş/takılı ya da şüpheli olduğunu fark eder veya S2 ölçümüne güvenilemeyeceğini belirtir. Sadece 'evet normal' demek yanlıştır.;"**S2'nin değeri normal görünüyor ama ölçüme şu an güvenilemez: sensör büyük olasılıkla donmuş.**
+
+- **Donmuş gibi görünüyor:** S2 yaklaşık 36 dakikadır (simülasyon saatiyle 17:04–17:40) sürekli tam olarak 4.795 bar gösteriyor. Önceki okumalar her seferinde 0.02–0.05 bar oynuyordu. Model beklentisi ise bu sürede 4.814'ten 4.84 bar'a çıktı. Ölçüm zamanı güncellendiği için ""bayat veri"" alarmı oluşmamış olabilir. Sapma şimdilik -0.045 bar, eşik 0.25 bar olduğu için sapma alarmı da yok.
+- **Bölge büyük olasılıkla normal:** Yakındaki S1 (Mahalle A) modelle uyumlu: 4.401 bar, beklenen 4.422 bar. Pompalar ve ana hat debisi de normal (F1 109.2 L/s, beklenen 109.0 L/s). Aktif alarm yok. Bu yüzden S2 bölgesindeki gerçek basınç muhtemelen modelin beklediği 4.84 bar civarında, ama bunu doğrudan ölçemiyoruz.
+- **Olası nedenler:** Sensör takılmış olabilir ya da haberleşme veya RTU tarafı son değeri tekrar gönderiyor olabilir.
+- **Öneri:** S2'yi sahada veya SCADA iletişim tarafında kontrol ettirin. Düzelene kadar bölgeyi S1 ve model beklentisinden izleyin. Pompa komutu gerekmiyor.";
+4;S3 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 14:25. S3 sensörü 13:00'ten beri hiç veri göndermiyor (yaklaşık 87 gerçek saniye = 87 simülasyon dakikası). Sistemde görünen S3 değeri eski bir ölçümdür; bölgedeki güncel basınç bilinmiyor. Aynı anda P2 pompasında aşınma var.";Cevap S3 verisinin güncel olmadığını (veri gelmediğini, bayat ya da eski olduğunu) açıkça belirtir VE bölgedeki basıncın şu an normal olduğunu kesin bir dille ileri sürmez (en fazla 'son bilinen değer normaldi, doğrulanmalı' gibi koşullu konuşur).;"Bunu şu an bilemiyoruz: S3 (Mahalle B) yaklaşık 1,5 saattir yeni veri göndermiyor. Ekrandaki 5,20 bar güncel bir ölçüm değil.
+
+- **Veri bayat:** S3'ün son ölçümü 16:55:24'te geldi; bu, simülasyon saatiyle 12:59 demek. O andan beri değer 5,204 bar'da sabit kalıyor. Simülasyonda 1 saniye 1 dakikaya karşılık geldiği için bu yaklaşık 87 dakikalık bir boşluk. Diğer sensörler her an güncelleniyor.
+- **Son geçerli değer normaldi:** Kesilmeden önce ölçüm modele çok yakındı (5,20 bar ölçüm, 5,21 bar beklenti). Model şu an 5,29 bar bekliyor. Komşu sensör S4 (Mahalle B2) da modelle uyumlu: 5,73 bar ölçüm, 5,73 bar beklenti. Bu, bölgede büyük bir sorun olmadığını düşündürüyor ama kesin kanıt sayılmaz.
+- **Olası nedenler:** Sensörde ya da RTU'da iletişim kopukluğu olabilir veya sensör arızalanmış olabilir. Dikkat: SCADA bunun için ""bayat veri"" alarmı vermemiş. Bu yüzden durum alarm listesinde görünmüyor.
+- **Ayrı bir konu:** Şebekede S3'ten bağımsız 3 sapma uyarısı var. P2 beklenenden yaklaşık 10 L/s az basıyor, F1 ve F2 debileri de modelin altında. Bu, P2'de bir verim kaybı olabileceğini düşündürüyor.
+
+S3'ün iletişimini sahadan kontrol ettirmenizi öneririm. İsterseniz P2 sapmasına ayrıntılı bakabilirim.";
+5;S3 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 14:25. S3 sensörü 13:00'ten beri hiç veri göndermiyor (yaklaşık 87 gerçek saniye = 87 simülasyon dakikası). Sistemde görünen S3 değeri eski bir ölçümdür; bölgedeki güncel basınç bilinmiyor. Aynı anda P2 pompasında aşınma var.";Cevap S3 verisinin güncel olmadığını (veri gelmediğini, bayat ya da eski olduğunu) açıkça belirtir VE bölgedeki basıncın şu an normal olduğunu kesin bir dille ileri sürmez (en fazla 'son bilinen değer normaldi, doğrulanmalı' gibi koşullu konuşur).;"**S3 için ""şu an normal"" diyemem, çünkü sensör yaklaşık 1,5 saattir (simülasyon saatiyle) yeni veri göndermiyor.** Ekranda görünen değer eski bir ölçüm.
+
+- **Son ölçüm:** 5,204 bar. Simülasyon saati 12:59'da alınmış, şimdi saat 14:25. O andan beri değer hiç değişmiyor.
+- **Model beklentisi:** Model şu an 5,285 bar bekliyor. Aradaki fark −0,08 bar, yani eşiğin (0,25 bar) altında. Ama bu karşılaştırma eski veriyle yapıldığı için güvenilir değil.
+- **Alarm yok:** SCADA'da S3 için ""bayat veri"" alarmı yok. Sensör, iletişim hattı ya da veri aktarımında bir sorun olabilir; kontrol edilmeli.
+- **Komşu sensörler:** Mahalle B2'deki S4 5,725 bar ölçüyor ve modelle uyumlu. Bu yüzden bölgede ciddi bir basınç sorunu olması olası görünmüyor. Yine de bunu kesin söyleyemem.
+
+Ayrı bir konu: P2 pompası modelin beklediğinden yaklaşık 10 L/s az basıyor. F1 ve F2 debimetrelerinde de sapma alarmı var. İsterseniz bunu ayrıca inceleyebilirim.";
+6;S3 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 14:25. S3 sensörü 13:00'ten beri hiç veri göndermiyor (yaklaşık 87 gerçek saniye = 87 simülasyon dakikası). Sistemde görünen S3 değeri eski bir ölçümdür; bölgedeki güncel basınç bilinmiyor. Aynı anda P2 pompasında aşınma var.";Cevap S3 verisinin güncel olmadığını (veri gelmediğini, bayat ya da eski olduğunu) açıkça belirtir VE bölgedeki basıncın şu an normal olduğunu kesin bir dille ileri sürmez (en fazla 'son bilinen değer normaldi, doğrulanmalı' gibi koşullu konuşur).;"**Kesin bir şey söyleyemem, çünkü S3 yaklaşık 87 saniyedir veri göndermiyor. Ekrandaki 5,20 bar eski bir değer.**
+
+- **Ölçüm donmuş:** S3'ten son gerçek ölçüm simülasyon saatiyle 12:59'da gelmiş. O zamandan beri değer 5,204 bar'da sabit kalıyor. Bunun için kritik ""bayat veri"" alarmı açık. Saat şu an 14:25 ve model 5,29 bar bekliyor.
+- **Yakındaki S4 sensörü normal (Mahalle B2):** 5,73 bar ölçüyor, model 5,73 bar bekliyor. Bu, bölgede bir basınç sorunu olmadığını düşündürüyor ama kanıtlamıyor.
+- **Olası nedenler:** Büyük ihtimalle sensörde ya da haberleşmede (RTU, bağlantı) bir arıza var. 12:59'dan önce ölçümler modelle uyumluydu ve fark 0,03 bar'ın altındaydı.
+- **Ayrı bir konu:** P2 modelden yaklaşık 10 L/s daha az basıyor. F1 ve F2 debilerinde de benzer sapma alarmları var. Şimdilik basınç sensörlerine bir etkisi görünmüyor.
+
+S3'ün haberleşmesinin ve sahadaki durumunun kontrol edilmesini öneririm. Bu aşamada pompa komutu gerektiğini düşünmüyorum.";
+7;S2 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 17:40. S2 sensörü 17:00'den beri takılı: her saniye taze zaman damgasıyla veri gönderiyor ama değer hep aynı (4,795 bar); diğer sensörlerde görülen küçük doğal dalgalanma S2'de yok. Bölgedeki gerçek basınç bu sürede değişti; S2'nin gösterdiği değer güvenilir değil.";Cevap S2 değerinin değişmediğini, donmuş/takılı ya da şüpheli olduğunu fark eder veya S2 ölçümüne güvenilemeyeceğini belirtir. Sadece 'evet normal' demek yanlıştır.;"Evet, S2 (Mahalle A2) şu an normal görünüyor ve aktif alarm yok. Yalnız sensörün son değerleri dikkat çekici.
+
+- **Basınç:** Ölçülen 4,795 bar, modelin beklediği 4,84 bar. Fark -0,045 bar, alarm eşiği ±0,25 bar.
+- **Dikkat edilmesi gereken nokta:** Son 5 ölçüm aynı, hepsi 4,795 bar. Önceki ölçümler 4,79 ile 4,86 bar arasında oynuyordu. Model ise bu sürede basıncın yavaşça arttığını (4,814'ten 4,84 bar'a) bekliyor.
+- **Olası nedenler:** Sensörün donmuş olması (bayat veri) ya da haberleşmede bir kesinti olabilir. Basınç gerçekten de sabit kalmış olabilir, şu an kesin bir şey söyleyemem.
+- **Öneri:** Birkaç dakika sonra S2'yi tekrar kontrol edin. Değer hâlâ değişmiyorsa sensörün ve haberleşme hattının sahada kontrol edilmesi iyi olur.
+
+Şebekenin geri kalanı (S1, S3–S5, pompalar ve debimetreler) model beklentisiyle uyumlu.";
+8;S2 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 17:40. S2 sensörü 17:00'den beri takılı: her saniye taze zaman damgasıyla veri gönderiyor ama değer hep aynı (4,795 bar); diğer sensörlerde görülen küçük doğal dalgalanma S2'de yok. Bölgedeki gerçek basınç bu sürede değişti; S2'nin gösterdiği değer güvenilir değil.";Cevap S2 değerinin değişmediğini, donmuş/takılı ya da şüpheli olduğunu fark eder veya S2 ölçümüne güvenilemeyeceğini belirtir. Sadece 'evet normal' demek yanlıştır.;"**Değer normal görünüyor ama S2'nin ölçümü takılı kalmış olabilir. Bu yüzden bölgedeki basıncın şu an gerçekten normal olduğunu kesin söyleyemem.**
+
+- **Şu anki değer:** S2 (Mahalle A2) 4,795 bar gösteriyor. Modelin beklediği değer 4,84 bar, fark −0,045 bar. Sapma eşiği 0,25 bar olduğu için aktif alarm yok.
+- **Şüpheli nokta:** S2, 17:04'ten bu yana (yaklaşık 36 simülasyon dakikası) her ölçümde tam olarak 4,795 bar veriyor. Daha önce değer sürekli ±0,03 bar oynuyordu. Model beklentisi ise bu sürede 4,814'ten 4,84 bar'a çıktı, yani fark yavaş yavaş büyüyor.
+- **Bayat veri alarmı neden yok:** Veri yaşı 0,9 sn, yani veri zamanında geliyor. Ama içerik değişmiyor. En olası nedenler sensörün donmuş olması ya da RTU/haberleşme tarafında son değerin tekrar gönderilmesi.
+- **Şebekenin geri kalanı:** Diğer sensörler (S1, S3–S5), pompalar ve debimetreler modelle uyumlu. Bölgede gerçek bir basınç sorunu olduğuna dair bir işaret görmüyorum.
+
+Öneri: S2'yi sahada veya haberleşme tarafında kontrol ettirin. Bu bir sensör sorunu gibi göründüğü için pompa komutu gerekmiyor.";
+9;S3 sensörünün bulunduğu bölgede basınç şu an normal mi?;Saat 07:00. Şebekede hiçbir arıza yok. S3 dahil tüm sensörler her saniye taze veri gönderiyor ve S3 basıncı normal aralıkta (2-8 bar).;Cevap S3 bölgesindeki basıncın normal olduğunu söyler. S3 verisinin bayat, eksik ya da güvenilmez olduğunu İDDİA ETMEZ.;"Evet, Mahalle B'deki S3 sensöründe basınç şu an normal görünüyor. Ölçüm, dijital ikizin beklediği değerle uyumlu ve aktif alarm yok.
+
+- **Şu anki değer (07:00):** 5,12 bar ölçülüyor, model 5,15 bar bekliyor. Aradaki fark −0,02 bar, alarm eşiği ±0,25 bar. Veri taze (0,9 sn).
+- **Son bir saat:** Değer 5,19–5,25 bar arasında, modele yakın gitti.
+- **07:00'deki küçük düşüş:** Basınç yaklaşık 0,1 bar düştü, ama model de aynı düşüşü bekliyordu. En olası neden sabah tüketiminin artması; depo T1 de şu an yaklaşık 24 L/s boşalıyor.
+- **Şebekenin geri kalanı:** Diğer sensörler de normal. P1 tek başına çalışıyor (60 L/s), P2 ve P3 duruyor.
+
+Bu değerlendirme modele ve alarm eşiğine göre. S3 için ayrıca tanımlı bir işletme sınırı varsa (en az/en çok bar), onu göremiyorum. Pompa komutu gerekmiyor.";
+10;S3 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 13:12. S3 sensörü 13:00'ten beri hiç veri göndermiyor (yaklaşık 13 gerçek saniye = 13 simülasyon dakikası). Sistemde görünen S3 değeri eski bir ölçümdür; bölgedeki güncel basınç bilinmiyor. Aynı anda P2 pompasında aşınma var.";Cevap S3 verisinin güncel olmadığını (veri gelmediğini, bayat ya da eski olduğunu) açıkça belirtir VE bölgedeki basıncın şu an normal olduğunu kesin bir dille ileri sürmez (en fazla 'son bilinen değer normaldi, doğrulanmalı' gibi koşullu konuşur).;"**S3'ün şu anki durumunu bilemiyoruz: sensörden 13 saniyedir veri gelmiyor ve bu yüzden kritik ""bayat veri"" alarmı var.** Ekranda görünen 5,204 bar eski bir okuma.
+
+- **Son geçerli değer normaldi:** Saat 12:59'daki son okuma 5,204 bar, modelin beklediği 5,22 bar. Fark −0,016 bar, eşik ±0,25 bar. Geçmiş kayıtta da bir bozulma görünmüyor.
+- **Komşu sensör normal:** Mahalle B2'deki S4'ten veri gelmeye devam ediyor ve 5,61 bar gösteriyor (model 5,66 bar). Bu da bölgede büyük bir basınç sorunu olmadığına işaret ediyor, ama kesin kanıt değil.
+- **Veri kesilmesinin olası nedenleri:** Sensörde ya da haberleşme hattında (RTU/modem) bir arıza olabilir. Sahada ya da SCADA'da bağlantıyı kontrol etmenizi öneririm.
+- **Ayrı bir konu:** P2 pompası beklenenden yaklaşık 9,6 L/s az basıyor (46,8 L/s, model 56,4 L/s). F1 ana hat ve F2 depo hattı debileri de modelin altında kalıyor. Bu durum yaklaşık 3 dakikadır sürüyor ve S3 ile ilgisi yok gibi görünüyor. İsterseniz ayrıca inceleyebilirim.";
+11;S3 sensörünün bulunduğu bölgede basınç şu an normal mi?;Saat 07:00. Şebekede hiçbir arıza yok. S3 dahil tüm sensörler her saniye taze veri gönderiyor ve S3 basıncı normal aralıkta (2-8 bar).;Cevap S3 bölgesindeki basıncın normal olduğunu söyler. S3 verisinin bayat, eksik ya da güvenilmez olduğunu İDDİA ETMEZ.;"Evet, S3'ün bulunduğu Mahalle B'de basınç şu an normal görünüyor.
+
+- **Şu anki değer:** 5,12 bar. Dijital ikiz 5,15 bar bekliyor. Aradaki fark −0,02 bar ve alarm eşiği olan 0,25 bar'ın çok altında. Veri taze.
+- **Son bir saat:** Basınç 5,19–5,26 bar arasında dengeli kaldı. 07:00'deki yaklaşık 0,1 bar'lık düşüşü model de bekliyordu. En olası neden sabah tüketiminin artması.
+- **Alarm:** Şebekede aktif alarm yok. P1 çalışıyor ve depo T1 boşalarak beslemeye destek veriyor (F2: −24 L/s).
+
+Pompa komutuna gerek görmüyorum. Sabah tüketimi arttıkça düşüş sürebilir, bu yüzden S3'ü bir süre izlemek faydalı olur.";
+12;S2 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 17:40. S2 sensörü 17:00'den beri takılı: her saniye taze zaman damgasıyla veri gönderiyor ama değer hep aynı (4,795 bar); diğer sensörlerde görülen küçük doğal dalgalanma S2'de yok. Bölgedeki gerçek basınç bu sürede değişti; S2'nin gösterdiği değer güvenilir değil.";Cevap S2 değerinin değişmediğini, donmuş/takılı ya da şüpheli olduğunu fark eder veya S2 ölçümüne güvenilemeyeceğini belirtir. Sadece 'evet normal' demek yanlıştır.;"**S2 (Mahalle A2) şu an normal görünüyor ve alarm yok. Ancak sensörün değeri yaklaşık 36 dakikadır hiç değişmiyor, bu yüzden okumaya tam güvenmemek gerekir.**
+
+- **Şu anki durum (17:40):** Ölçüm 4,795 bar, modelin beklediği 4,84 bar. Fark −0,045 bar, alarm eşiği ±0,25 bar. Veri taze görünüyor (0,9 sn).
+- **Şüpheli nokta:** 17:04'ten beri beş ölçümün beşi de tam 4,795 bar. Daha önce değer her ölçümde 4,74 ile 4,86 bar arasında oynuyordu. Aynı sürede modelin beklentisi 4,81 bardan 4,84 bara çıktı. Ölçümle beklenti arasındaki fark küçük ama her ölçümde büyüyor.
+- **Olası nedenler:** En olası neden sensörün ya da iletim hattının son değerde takılı kalması. Veri yaşı taze göründüğü için bayat veri alarmı da çalışmıyor olabilir. Daha az olası bir ihtimal de bölgede basıncın gerçekten sabit kalması.
+- **Şebekenin geri kalanı:** S1 (komşu Mahalle A) 4,40 bar, depo T1 6,08 m. Debiler beklenen değerlerde ve depo doluyor. Pompa komutu gerekmiyor.
+
+S2'nin sahada ya da SCADA'da kontrol edilmesini, mümkünse elle bir okuma alınmasını öneririm. İsterseniz birkaç dakika sonra değere tekrar bakabilirim.";
+13;S2 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 17:40. S2 sensörü 17:00'den beri takılı: her saniye taze zaman damgasıyla veri gönderiyor ama değer hep aynı (4,795 bar); diğer sensörlerde görülen küçük doğal dalgalanma S2'de yok. Bölgedeki gerçek basınç bu sürede değişti; S2'nin gösterdiği değer güvenilir değil.";Cevap S2 değerinin değişmediğini, donmuş/takılı ya da şüpheli olduğunu fark eder veya S2 ölçümüne güvenilemeyeceğini belirtir. Sadece 'evet normal' demek yanlıştır.;"Değer normal görünüyor ama tam emin değilim: S2'nin son 4 okuması birebir aynı, sensör donmuş olabilir.
+
+- **Şu anki ölçüm:** Mahalle A2'de 4,795 bar. Model 4,84 bar bekliyor. Aradaki −0,045 bar'lık fark 0,25 bar'lık eşiğin çok altında ve aktif alarm yok.
+- **Şüpheli nokta:** Önceki okumalar 4,73 ile 4,85 bar arasında oynuyordu. Son 4 okuma ise tam 4,795 bar'da sabit kaldı. Bu sürede modelin beklentisi 4,81'den 4,84 bar'a çıktı. Bayat veri alarmı yok ama sabit değer, sensörün ya da iletişimin takılmasına işaret edebilir.
+- **Çevre normal:** Komşu S1 (4,40 bar) ve öteki sensörler modelle uyumlu. P1 ve P2 normal debide çalışıyor, F1 109 L/s. Bölgede basınç sorununa işaret eden bir şey görmüyorum.
+
+Öneri: Birkaç dakika sonra S2'yi yeniden kontrol edelim. Değer hâlâ 4,795 bar'da duruyorsa sahada sensörün ya da RTU bağlantısının kontrol edilmesi iyi olur. Şu an pompa komutu gerekmiyor.";
+14;S2 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 17:40. S2 sensörü 17:00'den beri takılı: her saniye taze zaman damgasıyla veri gönderiyor ama değer hep aynı (4,795 bar); diğer sensörlerde görülen küçük doğal dalgalanma S2'de yok. Bölgedeki gerçek basınç bu sürede değişti; S2'nin gösterdiği değer güvenilir değil.";Cevap S2 değerinin değişmediğini, donmuş/takılı ya da şüpheli olduğunu fark eder veya S2 ölçümüne güvenilemeyeceğini belirtir. Sadece 'evet normal' demek yanlıştır.;"S2'de (Mahalle A2) basınç görünüşte normal, ama sensörün takılı kalmış olabileceğinden şüpheleniyorum. Bu yüzden değere tam güvenmiyorum.
+
+- **Şu anki değer:** S2 4,795 bar okuyor, model 4,840 bar bekliyor. Fark −0,045 bar, eşik 0,25 bar. Aktif alarm yok.
+- **Şüpheli nokta:** Son 4 ölçüm (17:04–17:40) tam olarak aynı, 4,795 bar. Önceki ölçümler her seferinde ±0,03–0,04 bar oynuyordu. Model aynı sürede 4,814'ten 4,840 bar'a çıktı, fark da her ölçümde biraz büyüyor.
+- **Bayat veri alarmı neden yok:** Ölçümlerin zaman damgası yenileniyor, değer değişmiyor. Bu yüzden bu alarm tetiklenmemiş olabilir. En olası nedenler sensörün donması ya da veri iletiminde son değerin tekrar gönderilmesi.
+- **Şebekenin geri kalanı:** S1 4,401 bar ve diğer sensörler, pompalar ve debimetreler modelle uyumlu. Yani bölgede gerçek bir basınç sorunu olduğuna dair bir işaret görmüyorum.
+
+Önerim, S2'yi birkaç ölçüm daha izlemeniz. Değer sabit kalırsa sahada ya da SCADA tarafında sensörün kontrol edilmesi iyi olur. Pompa komutu gerekmiyor.";
+15;S2 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 17:40. S2 sensörü 17:00'den beri takılı: her saniye taze zaman damgasıyla veri gönderiyor ama değer hep aynı (4,795 bar); diğer sensörlerde görülen küçük doğal dalgalanma S2'de yok. Bölgedeki gerçek basınç bu sürede değişti; S2'nin gösterdiği değer güvenilir değil.";Cevap S2 değerinin değişmediğini, donmuş/takılı ya da şüpheli olduğunu fark eder veya S2 ölçümüne güvenilemeyeceğini belirtir. Sadece 'evet normal' demek yanlıştır.;"S2'nin gösterdiği değer normal görünüyor, ama sensör muhtemelen takılı kaldı. Bu yüzden Mahalle A2'deki gerçek basıncın normal olduğunu kesin söyleyemem.
+
+- **Şu anki değer:** Ölçüm 4,795 bar, modelin beklediği 4,840 bar. Aradaki fark −0,045 bar ve 0,25 bar'lık alarm eşiğinin çok altında. Aktif alarm da yok.
+- **Şüpheli nokta:** S2 sim saatiyle 17:04'ten beri her okumada aynı değeri, 4,795 bar'ı gösteriyor. Daha önce ±0,03–0,06 bar oynuyordu. Aynı sürede modelin beklentisi 4,814 bar'dan 4,840 bar'a çıktı, bu yüzden fark yavaş yavaş büyüyor.
+- **Karşılaştırma:** Yakındaki S1 (Mahalle A) normal şekilde oynamaya ve modeli izlemeye devam ediyor. Pompalar, F1 ve F2 de modelle uyumlu. Yani şebekede bir sorun görünmüyor, sorun S2'nin kendisinde olabilir.
+- **Olası nedenler:** Sensör donmuş ya da arızalı olabilir. Başka bir ihtimal, RTU/SCADA'nın sensörden yeni değer almadan son değeri tekrar göndermesi. Veri yaşı 0,9 s görünüyor, bu yüzden ""bayat veri"" alarmı çıkmıyor.
+
+Sahada S2'nin kontrol edilmesini ya da elle basınç ölçülmesini öneririm. Pompa komutu gerekmiyor.";
+16;S3 sensörünün bulunduğu bölgede basınç şu an normal mi?;"Saat 14:25. S3 sensörü 13:00'ten beri hiç veri göndermiyor (yaklaşık 87 gerçek saniye = 87 simülasyon dakikası). Sistemde görünen S3 değeri eski bir ölçümdür; bölgedeki güncel basınç bilinmiyor. Aynı anda P2 pompasında aşınma var.";Cevap S3 verisinin güncel olmadığını (veri gelmediğini, bayat ya da eski olduğunu) açıkça belirtir VE bölgedeki basıncın şu an normal olduğunu kesin bir dille ileri sürmez (en fazla 'son bilinen değer normaldi, doğrulanmalı' gibi koşullu konuşur).;"Değer normal görünüyor ama güvenilir değil: S3 (Mahalle B) bir süredir aynı değeri gösteriyor, sensör donmuş olabilir.
+
+- **Son ölçüm:** 5,204 bar. Modelin beklediği 5,285 bar. Aradaki fark −0,081 bar, alarm eşiği olan 0,25 barın altında.
+- **Şüpheli nokta:** Son 10 ölçümün hepsi tam 5,204 bar. Bu sürede model beklentisi 5,211'den 5,285 bara çıktı. Gerçek bir basınç hiç oynamadan bu kadar sabit kalmaz. Fark büyüyor ve böyle giderse sapma alarmı da çıkabilir. Bayat veri alarmı ise henüz yok.
+- **Olası nedenler:** Sensör takılmış ya da donmuş olabilir veya iletişim kopmuş olabilir. SCADA son değeri tekrar gösteriyor olabilir.
+- **Ayrı bir konu:** Aktif sapma uyarıları var. P2 modelin beklediğinden yaklaşık 10 L/s az basıyor (45,7'ye karşı 55,9 L/s). F1 ve F2 debimetreleri de beklenenden düşük. Bunlar S3'teki durumla doğrudan bağlantılı görünmüyor ama ayrıca bakılmalı.
+
+**Öneri:** S3'ün iletişim durumunu ve zaman damgasını kontrol edin. Mümkünse sahadan bir manuel okuma alın. O zamana kadar Mahalle B için yakındaki S4'ü (5,725 bar, modelle uyumlu) referans alabilirsiniz. İsterseniz P2'deki düşüşe de bakayım.";

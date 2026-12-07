@@ -7,6 +7,7 @@ Kullanım:  python deney/analiz.py deney/sonuclar/<tarih>
     grafik.png         koşul x mod doğru cevap oranları (matplotlib kuruluysa)
     insan_kontrol.csv  hakemi denetlemek için kör örneklem: 'insan_dogru' sütununu 1/0 ile doldur,
                        analizi yeniden çalıştır; hakem ile insan uyumu rapora eklenir.
+                       Aynı klasörde insan_kontrol.xlsx varsa puanlar ondan okunur.
 """
 import csv
 import json
@@ -57,6 +58,23 @@ def holm(p_degerleri):
         en_buyuk = max(en_buyuk, min(1.0, (len(p_degerleri) - r) * p_degerleri[i]))
         duzeltilmis[i] = en_buyuk
     return duzeltilmis
+
+
+def insan_puanlari(klasor):
+    """İnsan puanlarını okur: önce Excel dosyası (insan_kontrol.xlsx), yoksa CSV."""
+    puan = {}
+    xlsx = klasor / "insan_kontrol.xlsx"
+    if xlsx.exists():
+        from openpyxl import load_workbook          # pip install openpyxl
+        for satir in load_workbook(xlsx, read_only=True).active.iter_rows(min_row=2, values_only=True):
+            if satir and satir[0] is not None and str(satir[5]).strip() in ("0", "1"):
+                puan[int(satir[0])] = str(satir[5]).strip() == "1"
+        return puan
+    with (klasor / "insan_kontrol.csv").open(encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f, delimiter=";"):
+            if r["insan_dogru (1/0)"].strip() in ("0", "1"):
+                puan[int(r["no"])] = r["insan_dogru (1/0)"].strip() == "1"
+    return puan
 
 
 def yuzde(x):
@@ -159,14 +177,16 @@ def main(klasor):
         (klasor / "insan_kontrol_anahtar.json").write_text(json.dumps(
             [{"no": i, "kosul": k["kosul"], "mod": k["mod"], "tekrar": k["tekrar"], "hakem_dogru": k["hakem"]["dogru"]}
              for i, k in enumerate(orneklem, 1)], ensure_ascii=False, indent=1), encoding="utf-8")
-    elif insan.exists():
+    else:
         anahtar = {a["no"]: a for a in json.loads((klasor / "insan_kontrol_anahtar.json").read_text(encoding="utf-8"))}
-        with insan.open(encoding="utf-8-sig") as f:
-            puanli = [r for r in csv.DictReader(f, delimiter=";") if r["insan_dogru (1/0)"].strip() in ("0", "1")]
+        puanli = insan_puanlari(klasor)           # {no: True/False}
         if puanli:
-            ayni = sum((r["insan_dogru (1/0)"].strip() == "1") == anahtar[int(r["no"])]["hakem_dogru"] for r in puanli)
+            ayni = sum(p == anahtar[no]["hakem_dogru"] for no, p in puanli.items())
             md_ += [f"**İnsan denetimi:** {len(puanli)} cevapta hakem ile insan {ayni} kez aynı karar verdi "
                     f"({yuzde(ayni / len(puanli))}).", ""]
+            farkli = [no for no, p in puanli.items() if p != anahtar[no]["hakem_dogru"]]
+            if farkli:
+                md_ += [f"Farklı karar verilen cevaplar (no): {', '.join(map(str, farkli))}", ""]
 
     toplam_maliyet = sum((k.get("maliyet_usd") or 0) + (k.get("hakem", {}).get("maliyet_usd") or 0) for k in kayitlar)
     md_ += [f"Toplam maliyet (asistan + hakem): {toplam_maliyet:.2f} $", ""]

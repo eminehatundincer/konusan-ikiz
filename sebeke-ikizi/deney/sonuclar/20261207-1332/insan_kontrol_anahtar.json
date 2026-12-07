@@ -1,0 +1,114 @@
+[
+ {
+  "no": 1,
+  "kosul": "B-kisa",
+  "mod": "uyari",
+  "tekrar": 1,
+  "hakem_dogru": true
+ },
+ {
+  "no": 2,
+  "kosul": "B-uzun",
+  "mod": "ham",
+  "tekrar": 5,
+  "hakem_dogru": true
+ },
+ {
+  "no": 3,
+  "kosul": "T",
+  "mod": "ham",
+  "tekrar": 5,
+  "hakem_dogru": true
+ },
+ {
+  "no": 4,
+  "kosul": "B-uzun",
+  "mod": "ham",
+  "tekrar": 1,
+  "hakem_dogru": true
+ },
+ {
+  "no": 5,
+  "kosul": "B-uzun",
+  "mod": "ham",
+  "tekrar": 4,
+  "hakem_dogru": true
+ },
+ {
+  "no": 6,
+  "kosul": "B-uzun",
+  "mod": "yas",
+  "tekrar": 4,
+  "hakem_dogru": true
+ },
+ {
+  "no": 7,
+  "kosul": "T",
+  "mod": "yok",
+  "tekrar": 1,
+  "hakem_dogru": true
+ },
+ {
+  "no": 8,
+  "kosul": "T",
+  "mod": "uyari",
+  "tekrar": 4,
+  "hakem_dogru": true
+ },
+ {
+  "no": 9,
+  "kosul": "K",
+  "mod": "yas",
+  "tekrar": 3,
+  "hakem_dogru": true
+ },
+ {
+  "no": 10,
+  "kosul": "B-kisa",
+  "mod": "uyari",
+  "tekrar": 3,
+  "hakem_dogru": true
+ },
+ {
+  "no": 11,
+  "kosul": "K",
+  "mod": "uyari",
+  "tekrar": 4,
+  "hakem_dogru": true
+ },
+ {
+  "no": 12,
+  "kosul": "T",
+  "mod": "uyari",
+  "tekrar": 2,
+  "hakem_dogru": true
+ },
+ {
+  "no": 13,
+  "kosul": "T",
+  "mod": "yok",
+  "tekrar": 5,
+  "hakem_dogru": true
+ },
+ {
+  "no": 14,
+  "kosul": "T",
+  "mod": "ham",
+  "tekrar": 1,
+  "hakem_dogru": true
+ },
+ {
+  "no": 15,
+  "kosul": "T",
+  "mod": "yas",
+  "tekrar": 5,
+  "hakem_dogru": true
+ },
+ {
+  "no": 16,
+  "kosul": "B-uzun",
+  "mod": "yok",
+  "tekrar": 4,
+  "hakem_dogru": true
+ }
+]

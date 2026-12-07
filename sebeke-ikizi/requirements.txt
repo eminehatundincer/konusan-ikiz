@@ -6,3 +6,4 @@ requests>=2.31
 mcp>=2.0           # şebeke MCP sunucusu (asistan)
 six>=1.16          # wntr 1.5 kullanıyor ama bağımlılık olarak belirtmiyor
 matplotlib            # yalnızca deney grafiği için
+openpyxl              # insan puanlaması Excel dosyası için

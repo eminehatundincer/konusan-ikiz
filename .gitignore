@@ -9,3 +9,6 @@ __pycache__/
 # Kişisel dosyalar
 ekran_goruntuleri/
 GUNLUK.md
+*.db-journal
+*.db-wal
+*.db-shm

@@ -77,7 +77,22 @@ Arayüzün sağındaki panelden şebeke hakkında doğal dille soru sorulabilir.
 
 ### Arayüz tasarımı
 
-Ekran, proses endüstrisindeki operatör ekranları için yaygın olarak kullanılan ISA-101 "yüksek performanslı HMI" yaklaşımını izler: gri zemin, sade ekipman çizimleri, renk yalnızca anormal durumlar için (sarı uyarı, kırmızı kritik, mor veri yok/şüpheli). Pompa çalışıyorsa içi dolu, duruyorsa içi boş çizilir.
+Ekran tek bakışta anlaşılacak şekilde tasarlandı ve renk dili her yerde aynıdır: **yeşil** normal, **sarı** ölçüm ikizin beklentisinden farklı, **kırmızı** sınır dışı, **mor** veri gelmiyor. Borulardaki mavi akış çizgileri suyun yönünü gösterir (mahalleler arasındaki yön, ölçülen basınçlardan hesaplanan hidrolik yüksekliğe göre çizilir). Pompa çalışıyorsa yeşil, duruyorsa gri çizilir ve dalı soluklaşır. Üst bardaki özet kartları şebekenin genel durumunu, depo doluluğunu, şehre giden suyu ve çalışan pompa sayısını gösterir. Her kartta büyük sayı sahadaki ölçüm, turuncu "ikiz" sayısı dijital ikizin aynı an için beklediği değerdir.
+
+## Kontrollü deney
+
+[`deney/`](deney/) klasörü, asistanın bayat veriyle nasıl başa çıktığını tekrarlanabilir biçimde ölçer. Hipotezler, koşullar ve puanlama ölçütü deneyden önce [`deney/PROTOKOL.md`](deney/PROTOKOL.md) dosyasına yazıldı.
+
+- **Sahneler** (`deney/sahneler/`): Çalışan sistemden dondurulmuş dört an: arıza yok; S3 13 dk'dır susuyor; S3 87 dk'dır susuyor; S2 takılı.
+- **Koşullar** (`deney/kosullar.json`): Her sahne için aynı soru, sahadaki gerçek durum ve doğru cevap ölçütü.
+- **Deney** (`deney/deney.py`): Her denemede asistan, arayüzdekiyle aynı ayarlarla ve seçilen tazelik moduyla yeni bir oturumda çalışır. Cevap, koşulu ve modu bilmeyen ayrı bir Claude çağrısıyla (hakem) puanlanır. Sıra karıştırılır, yarıda kalan deney sürdürülebilir.
+- **Analiz** (`deney/analiz.py`): Doğru cevap oranları, %95 güven aralıkları, Fisher testi (Holm düzeltmeli), hakem ile kelime taraması uyumu, insan denetimi için kör örneklem ve grafik.
+
+```bash
+python deney/deney.py --tekrar 1            # önce küçük bir deneme (16 çalıştırma)
+python deney/deney.py                       # tam deney: 4 koşul x 4 mod x 5 tekrar
+python deney/analiz.py deney/sonuclar/<tarih>
+```
 
 ## Kurulum
 
@@ -115,5 +130,6 @@ Bağlantı adresleri ortam değişkenleriyle değiştirilebilir: `DITTO_URL`, `M
 - [x] SCADA arayüzü
 - [x] Alarm salınımına karşı gecikme ve histerezis
 - [x] Yapay zekâ asistanı: MCP sunucusu ve arayüzdeki sohbet paneli; komut önerileri operatör onayıyla
-- [ ] Kontrollü deney: tazelik bilgisinin biçimi × bayatlık süresi × model, tekrarlı denemeler ve önceden belirlenmiş puanlama
+- [x] Kontrollü deney düzeneği: dondurulmuş sahneler, tazelik modu × koşul × tekrar, kör hakem puanlaması, istatistik ve grafik ([deney/](deney/))
+- [ ] Deneyin çalıştırılması ve sonuçların raporlanması
 - [ ] Gerçek rulman/pompa arıza verisiyle (NASA IMS) daha gerçekçi arıza modelleri

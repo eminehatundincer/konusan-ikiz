@@ -1,7 +1,7 @@
 // SCADA arayüzü: şemayı çizer, WebSocket'ten gelen durumla günceller.
 const NS = "http://www.w3.org/2000/svg";
-const OLCEK = 10;                       // sebeke.py koordinatları -> SVG birimi
-const P = (x, y) => [x * OLCEK + 40, y * OLCEK];
+// sebeke.py koordinatları -> SVG birimi (yatayda geniş: şema geniş ekrana daha büyük sığsın)
+const P = (x, y) => [x * 11 + 40, y * 7.5];
 
 // basınç rozetlerinin düğüme göre yeri (dx, dy) ve mahalle adının yeri (dx, dy, hizalama)
 const ROZET_YERI = { S1: [0, 64], S2: [0, 64], S3: [0, -64], S4: [0, -64], S5: [0, 64] };
@@ -28,31 +28,44 @@ function yazi(ebeveyn, x, y, metin, sinif, oz = {}) {
 }
 
 // ------------------------------------------------------------------ şemayı çiz
+const akislar = [];                     // {cizgi, a, b, tur: "boru"|"pompa"|"depo", pompa}
 function semayiCiz() {
   const svg = document.getElementById("harita");
   const dugum = Object.fromEntries(harita.dugumler.map(d => [d.id, P(d.x, d.y)]));
+  const defs = el("defs", {}, svg);
+  const grad = el("linearGradient", { id: "su-dolgu", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  el("stop", { offset: "0", "stop-color": "#6cc0ff" }, grad);
+  el("stop", { offset: "1", "stop-color": "#1f7ae0" }, grad);
   const boruKatman = el("g", {}, svg);
+  const akisKatman = el("g", {}, svg);
   const ustKatman = el("g", {}, svg);
 
+  const akisEkle = (oz, bilgi) => {
+    const tip = oz.points ? "polyline" : "line";
+    const taban = el(tip, { ...oz, class: "boru dolu" }, boruKatman);
+    const cizgi = el(tip, { ...oz, class: "akis" }, akisKatman);
+    akislar.push({ taban, cizgi, ...bilgi });
+  };
   for (const b of harita.borular) {
     const [x1, y1] = dugum[b.a], [x2, y2] = dugum[b.b];
-    el("line", { x1, y1, x2, y2, class: "boru" }, boruKatman);
+    akisEkle({ x1, y1, x2, y2 }, { tur: b.b === "T1" ? "depo" : "boru", a: b.a, b: b.b });
   }
   for (const p of harita.pompalar) {
     const [px, py] = P(p.x, p.y), [ax, ay] = dugum[p.a], [bx, by] = dugum[p.b];
-    el("polyline", { points: `${ax},${ay} ${px - 30},${py} ${px + 130},${py} ${bx},${by}`, class: "boru", fill: "none" }, boruKatman);
+    akisEkle({ points: `${ax},${ay} ${px - 30},${py} ${px + 130},${py} ${bx},${by}` }, { tur: "pompa", pompa: p.id });
   }
 
-  // kaynak
+  // kaynak (arıtma tesisi)
   const [rx, ry] = dugum.R1;
   const kaynak = el("g", { class: "kaynak" }, ustKatman);
-  el("rect", { x: rx - 32, y: ry - 34, width: 64, height: 68, class: "govde" }, kaynak);
-  yazi(kaynak, rx, ry + 62, "Kaynak", "etiket-ad");
+  el("rect", { x: rx - 36, y: ry - 38, width: 72, height: 76, rx: 10, class: "govde" }, kaynak);
+  for (const dy of [-12, 6, 24]) el("path", { d: `M${rx - 22},${ry + dy} q7,-7 14,0 t14,0 t14,0`, class: "dalga" }, kaynak);
+  yazi(kaynak, rx, ry + 64, "Arıtma tesisi", "etiket-ad");
 
   // bağlantı düğümleri
   for (const id of ["J_PS", "J1"]) {
     const [x, y] = dugum[id];
-    el("circle", { cx: x, cy: y, r: 9, class: "dugum" }, ustKatman);
+    el("circle", { cx: x, cy: y, r: 10, class: "dugum" }, ustKatman);
   }
 
   // ikizler
@@ -63,107 +76,191 @@ function semayiCiz() {
     const [x, y] = P(oz.x, oz.y);
 
     if (oz.tip === "pompa") {
-      el("circle", { cx: x, cy: y, r: 26, class: "govde" }, g);
+      el("circle", { cx: x, cy: y, r: 27, class: "govde" }, g);
       el("path", { d: `M${x - 9},${y - 13} L${x + 14},${y} L${x - 9},${y + 13} Z`, class: "ok" }, g);
-      yazi(g, x, y - 36, id.split("-")[1], "etiket-kod");
-      yazi(g, x + 34, y - 14, "–", "deger-yazi", { "data-alan": "deger" });
-      yazi(g, x + 34, y + 26, "", "beklenen-yazi", { "data-alan": "beklenen" });
+      yazi(g, x, y - 37, id.split("-")[1], "etiket-kod");
+      yazi(g, x + 36, y + 45, "", "durum-yazi", { "data-alan": "durum" });
+      yazi(g, x + 36, y - 14, "–", "deger-yazi", { "data-alan": "deger" });
+      yazi(g, x + 36, y + 26, "", "beklenen-yazi", { "data-alan": "beklenen" });
     } else if (oz.tip === "depo") {
-      el("rect", { x: x - 45, y: y - 40, width: 90, height: 120, class: "govde" }, g);
-      el("rect", { x: x - 43, y: y + 78, width: 86, height: 0, class: "su", "data-alan": "su" }, g);
-      yazi(g, x + 62, y + 6, "T1 Depo", "etiket-kod", { "text-anchor": "start" });
+      el("rect", { x: x - 45, y: y - 40, width: 90, height: 120, rx: 8, class: "govde" }, g);
+      el("rect", { x: x - 42, y: y + 77, width: 84, height: 0, rx: 5, class: "su", "data-alan": "su" }, g);
+      yazi(g, x, y + 27, "", "yuzde", { "data-alan": "yuzde", "text-anchor": "middle" });
+      yazi(g, x + 62, y + 4, "T1 Depo", "etiket-kod", { "text-anchor": "start" });
       yazi(g, x + 62, y + 32, "–", "deger-yazi", { "data-alan": "deger" });
-      yazi(g, x + 62, y + 54, "", "bayat-etiket", { "data-alan": "bayat" });
+      yazi(g, x + 62, y + 56, "", "durum-yazi", { "data-alan": "durum" });
     } else if (oz.tip === "debi") {
       g.classList.add("rozet");
-      el("rect", { x: x - 66, y: y - 38, width: 132, height: 80, rx: 4, class: "govde" }, g);
-      yazi(g, x, y - 16, `${id.split("-")[1]}  debi`, "etiket-kod");
-      yazi(g, x, y + 8, "–", "deger-yazi", { "data-alan": "deger", "text-anchor": "middle" });
-      yazi(g, x, y + 30, "", "beklenen-yazi", { "data-alan": "beklenen", "text-anchor": "middle" });
+      el("rect", { x: x - 72, y: y - 42, width: 144, height: 88, rx: 10, class: "govde" }, g);
+      el("rect", { x: x - 72, y: y - 42, width: 144, height: 7, rx: 3, class: "serit" }, g);
+      yazi(g, x, y - 16, `${id.split("-")[1]} su debisi`, "etiket-kod");
+      yazi(g, x, y + 10, "–", "deger-yazi", { "data-alan": "deger", "text-anchor": "middle" });
+      yazi(g, x, y + 33, "", "beklenen-yazi", { "data-alan": "beklenen", "text-anchor": "middle" });
     } else if (oz.tip === "basinc") {
       const kod = id.split("-")[1];
       const [dx, dy] = ROZET_YERI[kod];
-      el("circle", { cx: x, cy: y, r: 15, class: "dugum" }, ustKatman);
+      el("circle", { cx: x, cy: y, r: 17, class: "mahalle", "data-sensor": id }, ustKatman);
       const [ax, ay, hiza] = AD_YERI[oz.dugum];
       yazi(ustKatman, x + ax, y + ay, oz.konum, "etiket-ad", { "text-anchor": hiza });
       const bx = x + dx, by = y + dy;
       g.classList.add("rozet");
-      el("line", { x1: x, y1: y, x2: bx, y2: by, stroke: "#5c6166", "stroke-width": 2 }, g);
-      el("rect", { x: bx - 78, y: by - 32, width: 156, height: 64, rx: 4, class: "govde" }, g);
-      yazi(g, bx - 68, by - 6, kod, "etiket-kod", { "text-anchor": "start" });
-      yazi(g, bx + 70, by - 6, "–", "deger-yazi", { "data-alan": "deger", "text-anchor": "end" });
-      yazi(g, bx + 70, by + 20, "", "beklenen-yazi", { "data-alan": "beklenen", "text-anchor": "end" });
+      el("line", { x1: x, y1: y, x2: bx, y2: by, stroke: "#9fb3c8", "stroke-width": 2, "stroke-dasharray": "4 4" }, g);
+      el("rect", { x: bx - 92, y: by - 34, width: 184, height: 70, rx: 10, class: "govde" }, g);
+      el("rect", { x: bx - 92, y: by - 34, width: 8, height: 70, rx: 4, class: "serit" }, g);
+      yazi(g, bx - 74, by - 8, kod, "etiket-kod", { "text-anchor": "start" });
+      yazi(g, bx + 80, by - 7, "–", "deger-yazi", { "data-alan": "deger", "text-anchor": "end" });
+      yazi(g, bx - 74, by + 22, "", "durum-yazi", { "data-alan": "durum", "text-anchor": "start" });
+      yazi(g, bx + 80, by + 22, "", "beklenen-yazi", { "data-alan": "beklenen", "text-anchor": "end" });
     }
   }
+  // görünümü çizimin kapladığı alana göre ayarla (boş kenarlar kalmasın)
+  const kutu = svg.getBBox(), pay = 24;
+  svg.setAttribute("viewBox", `${kutu.x - pay} ${kutu.y - pay} ${kutu.width + 2 * pay + 40} ${kutu.height + 2 * pay}`);
 }
 
 // ------------------------------------------------------------------ güncelle
-function ikizAlarmi(id) {
+const ALARM_METNI = { bayat: "Veri gelmiyor", dusuk: "Düşük", yuksek: "Yüksek", sapma: "Beklenenden farklı" };
+function ikizDurumu(id) {
   const a = durum.alarmlar.filter(x => x.ikiz === id);
-  if (a.some(x => x.tur === "bayat")) return "bayat";
-  if (a.some(x => x.seviye === "kritik")) return "kritik";
-  if (a.length) return "uyari";
-  return null;
+  if (a.some(x => x.tur === "bayat")) return { sinif: "bayat", metin: "● Veri gelmiyor" };
+  const kritik = a.find(x => x.seviye === "kritik");
+  if (kritik) return { sinif: "kritik", metin: `● ${ALARM_METNI[kritik.tur] || "Kritik"}` };
+  if (a.length) return { sinif: "uyari", metin: `● ${ALARM_METNI[a[0].tur] || "Uyarı"}` };
+  return { sinif: null, metin: "● Normal" };
+}
+
+function akislariGuncelle() {
+  const ik = durum.ikizler;
+  const yukseklik = {};                  // düğüm -> hidrolik yükseklik (m): akış yüksekten alçağa
+  for (const [id, k] of Object.entries(ik)) {
+    const oz = k.oznitelik;
+    if (oz.tip === "basinc" && k.deger != null) {
+      const d = harita.dugumler.find(x => x.id === oz.dugum);
+      yukseklik[oz.dugum] = d.kot + k.deger * 10.197;
+    }
+  }
+  const herhangiPompa = harita.pompalar.some(p => ik[`sebeke:pompa-${p.id}`]?.olcum.calisiyor);
+  for (const f of akislar) {
+    let akiyor = herhangiPompa, ters = false;
+    if (f.tur === "pompa") {
+      akiyor = !!ik[`sebeke:pompa-${f.pompa}`]?.olcum.calisiyor;
+      f.taban.classList.toggle("dolu", akiyor);
+    } else if (f.tur === "depo") {
+      const q = ik["sebeke:debimetre-F2"]?.deger;
+      akiyor = q != null && Math.abs(q) > 0.5;
+      ters = q != null && q < 0;          // depo boşalıyor: su depodan şebekeye
+    } else if (yukseklik[f.a] != null && yukseklik[f.b] != null) {
+      ters = yukseklik[f.b] > yukseklik[f.a];
+    }
+    f.cizgi.classList.toggle("durgun", !akiyor);
+    f.cizgi.classList.toggle("ters", ters);
+  }
+}
+
+function ozetiGuncelle() {
+  const ik = durum.ikizler, al = durum.alarmlar;
+  document.getElementById("sim-saat").textContent = (durum.sim_zaman || "--:--");
+  const kritik = al.filter(a => a.seviye === "kritik").length, uyari = al.length - kritik;
+  const genel = document.getElementById("kpi-genel");
+  genel.classList.remove("normal", "uyari", "kritik");
+  genel.classList.add(kritik ? "kritik" : uyari ? "uyari" : "normal");
+  document.getElementById("genel-durum").textContent =
+    kritik ? `${kritik} kritik${uyari ? ` · ${uyari} uyarı` : ""}` : uyari ? `${uyari} uyarı` : "✓ Normal";
+
+  const depo = ik["sebeke:depo-T1"];
+  if (depo?.deger != null) {
+    const oran = Math.max(0, Math.min(1, depo.deger / depo.oznitelik.max_seviye_m));
+    document.getElementById("kpi-depo").textContent = `%${Math.round(oran * 100)} · ${fmt(depo.deger, 1)} m`;
+    document.getElementById("kpi-depo-cubuk").style.width = `${oran * 100}%`;
+  }
+  const f1 = ik["sebeke:debimetre-F1"];
+  document.getElementById("kpi-debi").textContent = f1?.deger != null ? `${fmt(f1.deger, 1)} L/s` : "–";
+  const pompalar = harita.pompalar.map(p => ik[`sebeke:pompa-${p.id}`]);
+  document.getElementById("kpi-pompa").textContent =
+    `${pompalar.filter(p => p?.olcum.calisiyor).length} / ${pompalar.length}`;
+
+  const bag = document.getElementById("baglanti");
+  const bagli = durum.baglanti === "bagli";
+  bag.textContent = bagli ? "Canlı" : "BAĞLANTI YOK";
+  bag.classList.toggle("canli", bagli);
+  bag.classList.toggle("kotu", !bagli);
+  const sayi = document.getElementById("alarm-sayisi");
+  sayi.textContent = al.length;
+  sayi.classList.toggle("var", al.length > 0);
 }
 
 function guncelle() {
-  document.getElementById("sim-saat").textContent = durum.sim_zaman || "--:--";
-  const bag = document.getElementById("baglanti");
-  bag.textContent = durum.baglanti === "bagli" ? "bağlı" : "BAĞLANTI YOK";
-  bag.classList.toggle("kotu", durum.baglanti !== "bagli");
-  const sayi = document.getElementById("alarm-sayisi");
-  sayi.textContent = durum.alarmlar.length;
-  sayi.classList.toggle("alarm-var", durum.alarmlar.length > 0);
-
+  ozetiGuncelle();
   for (const [id, k] of Object.entries(durum.ikizler)) {
     const g = document.querySelector(`[data-id="${id}"]`);
     if (!g) continue;
-    const alarm = ikizAlarmi(id);
+    const { sinif, metin } = ikizDurumu(id);
     g.classList.remove("uyari", "kritik", "bayat");
-    if (alarm) g.classList.add(alarm);
+    if (sinif) g.classList.add(sinif);
     g.classList.toggle("calisiyor", !!k.olcum.calisiyor);
     g.classList.toggle("secili", id === secili);
+    const mahalle = document.querySelector(`[data-sensor="${id}"]`);
+    if (mahalle) mahalle.setAttribute("class", `mahalle ${sinif || ""}`);
 
     const tip = k.oznitelik.tip;
     const degerEl = g.querySelector('[data-alan="deger"]');
     const bekEl = g.querySelector('[data-alan="beklenen"]');
+    const durumEl = g.querySelector('[data-alan="durum"]');
     const isaret = id.endsWith("F2") && k.deger > 0 ? "+" : "";
     if (degerEl) degerEl.textContent = k.deger == null ? "–" : `${isaret}${fmt(k.deger, tip === "debi" || tip === "pompa" ? 1 : 2)} ${k.birim}`;
     if (bekEl) {
       if (!k.taze && k.veri_yasi_sn != null) {
-        bekEl.textContent = `VERİ YOK ${Math.round(k.veri_yasi_sn)} sn`;
+        bekEl.textContent = `${Math.round(k.veri_yasi_sn)} sn önce`;
         bekEl.setAttribute("class", "bayat-etiket");
       } else {
-        bekEl.textContent = k.beklenen_deger == null ? "" : `model ${fmt(k.beklenen_deger, tip === "basinc" ? 2 : 1)}`;
+        bekEl.textContent = k.beklenen_deger == null ? "" : `ikiz ${fmt(k.beklenen_deger, tip === "basinc" ? 2 : 1)}`;
         bekEl.setAttribute("class", "beklenen-yazi");
       }
     }
+    if (durumEl) {
+      if (tip === "pompa") durumEl.textContent = k.olcum.calisiyor ? "● çalışıyor" : "○ durdu";
+      else if (tip === "depo") durumEl.textContent = k.taze ? (sinif ? metin : "") : `● Veri yok ${Math.round(k.veri_yasi_sn || 0)} sn`;
+      else durumEl.textContent = sinif === "bayat" ? "● Veri yok" : metin;
+    }
     if (tip === "depo") {
       const su = g.querySelector('[data-alan="su"]');
-      const h = Math.max(0, Math.min(1, (k.deger || 0) / k.oznitelik.max_seviye_m)) * 116;
+      const oran = Math.max(0, Math.min(1, (k.deger || 0) / k.oznitelik.max_seviye_m));
+      const h = oran * 114;
       su.setAttribute("height", h);
-      su.setAttribute("y", Number(g.querySelector("rect").getAttribute("y")) + 118 - h);
-      g.querySelector('[data-alan="bayat"]').textContent = k.taze ? "" : `VERİ YOK ${Math.round(k.veri_yasi_sn || 0)} sn`;
+      su.setAttribute("y", Number(g.querySelector("rect").getAttribute("y")) + 117 - h);
+      g.querySelector('[data-alan="yuzde"]').textContent = `%${Math.round(oran * 100)}`;
     }
 
     // yerel geçmiş (trend için)
     (yerelGecmis[id] ||= []).push({ deger: k.deger, beklenen: k.beklenen_deger, taze: k.taze, ts: k.olcum.ts });
     if (yerelGecmis[id].length > 600) yerelGecmis[id].shift();
   }
+  akislariGuncelle();
   alarmlariCiz();
   onerileriCiz();
   if (secili) detayCiz();
 }
 
+const ALARM_BASLIGI = { bayat: "Veri gelmiyor", yuksek: "Yüksek basınç", sapma: "Beklenenden farklı ölçüm",
+  model: "İkiz modeli güncellenmiyor" };
 function alarmlariCiz() {
   const ul = document.getElementById("alarmlar");
   ul.innerHTML = "";
-  if (!durum.alarmlar.length) { ul.innerHTML = '<li class="bos">Aktif alarm yok</li>'; return; }
+  if (!durum.alarmlar.length) { ul.innerHTML = '<li class="bos">✓ Her şey yolunda: aktif alarm yok</li>'; return; }
   for (const a of durum.alarmlar) {
     const li = document.createElement("li");
     li.className = a.tur === "bayat" ? "bayat" : a.seviye;
+    const oz = durum.ikizler[a.ikiz]?.oznitelik;
+    let baslik = ALARM_BASLIGI[a.tur] || "Alarm";
+    if (a.tur === "dusuk") baslik = oz?.tip === "depo" ? "Depo seviyesi düşük" : "Düşük basınç";
+    const yer = oz ? `${oz.ad}${oz.konum ? " · " + oz.konum : ""}` : "Sistem";
+    const ayrinti = a.mesaj.includes(": ") ? a.mesaj.split(": ").slice(1).join(": ") : a.mesaj;
     const dk = Math.floor(a.sure_sn / 60), sn = a.sure_sn % 60;
-    li.innerHTML = `<span>${a.mesaj}</span><span class="sure">${dk ? dk + " dk " : ""}${sn} sn</span>`;
+    li.innerHTML = `<span class="simge">${a.tur === "bayat" ? "?" : "!"}</span>
+      <div><div class="baslik"></div><div class="ayrinti"></div></div>
+      <span class="sure">${dk ? dk + " dk " : ""}${sn} sn</span>`;
+    li.querySelector(".baslik").textContent = `${baslik} · ${yer}`;
+    li.querySelector(".ayrinti").textContent = ayrinti;
     if (a.ikiz !== "sistem") li.addEventListener("click", () => sec(a.ikiz));
     ul.appendChild(li);
   }
@@ -186,11 +283,13 @@ function detayCiz() {
   const oz = k.oznitelik;
   document.getElementById("detay-ad").textContent = `${oz.ad}${oz.konum ? " · " + oz.konum : ""}`;
   const satirlar = [];
-  if (oz.tip === "pompa") satirlar.push(["Durum", k.olcum.calisiyor ? "Çalışıyor" : "Durdu"], ["Rol", oz.rol],
+  const { sinif, metin } = ikizDurumu(secili);
+  satirlar.push(["Durum", `<span class="hap ${sinif || ""}">${metin.replace("● ", "")}</span>`]);
+  if (oz.tip === "pompa") satirlar.push(["Pompa", `<span class="hap ${k.olcum.calisiyor ? "" : "durdu"}">${k.olcum.calisiyor ? "Çalışıyor" : "Durdu"}</span>`], ["Rol", oz.rol],
     ["Kontrol", k.olcum.mod === "elle" ? "Elle (operatör komutu)" : "Otomatik"]);
-  satirlar.push(["Ölçüm", k.deger == null ? "–" : `${fmt(k.deger)} ${k.birim}`, "sayi"]);
-  if (k.beklenen_deger != null) satirlar.push(["Model beklentisi", `${fmt(k.beklenen_deger)} ${k.birim}`, "sayi"]);
-  if (k.sapma != null) satirlar.push(["Sapma (ölçüm − model)", `${k.sapma > 0 ? "+" : ""}${fmt(k.sapma)} ${k.birim}  (eşik ±${fmt(k.sapma_esik, 2)})`,
+  satirlar.push(["Sahadaki ölçüm", k.deger == null ? "–" : `${fmt(k.deger)} ${k.birim}`, "sayi"]);
+  if (k.beklenen_deger != null) satirlar.push(["İkizin beklentisi", `${fmt(k.beklenen_deger)} ${k.birim}`, "sayi"]);
+  if (k.sapma != null) satirlar.push(["Fark (ölçüm − beklenti)", `${k.sapma > 0 ? "+" : ""}${fmt(k.sapma)} ${k.birim}  (eşik ±${fmt(k.sapma_esik, 2)})`,
     k.sapma_esik && Math.abs(k.sapma) > k.sapma_esik ? "sayi kotu" : "sayi"]);
   if (oz.not) satirlar.push(["Not", oz.not]);
   satirlar.push(["Veri yaşı", k.veri_yasi_sn == null ? "–" : `${fmt(k.veri_yasi_sn, 1)} sn`, k.taze ? "sayi" : "sayi bayat-yazi"]);
@@ -215,16 +314,26 @@ function trendCiz(seri, birim) {
   const X = i => sol + (i / Math.max(1, veri.length - 1)) * (W - sol - 6);
   const Y = v => ust + (1 - (v - min) / (max - min)) * (H - ust - alt);
 
+  const defs = el("defs", {}, svg);
+  const grad = el("linearGradient", { id: "trend-dolgu", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  el("stop", { offset: "0", "stop-color": "#1f7ae0", "stop-opacity": ".22" }, grad);
+  el("stop", { offset: "1", "stop-color": "#1f7ae0", "stop-opacity": "0" }, grad);
   for (let i = 0; i <= 4; i++) {
     const v = min + (max - min) * i / 4;
     el("line", { x1: sol, x2: W, y1: Y(v), y2: Y(v), class: "izgara" }, svg);
-    yazi(svg, sol - 4, Y(v) + 4, fmt(v, 1), "eksen", { "text-anchor": "end" });
+    yazi(svg, sol - 4, Y(v) + 4, fmt(v, max - min < 2 ? 2 : 1), "eksen", { "text-anchor": "end" });
   }
   // veri gelmeyen aralıkları mor gölgeyle göster
   veri.forEach((v, i) => {
     if (!v.taze) el("rect", { x: X(i) - 1, y: ust, width: (W - sol) / veri.length + 1, height: H - ust - alt, class: "bosluk" }, svg);
   });
   const cizgi = alan => veri.map((v, i) => v[alan] == null ? null : `${X(i)},${Y(v[alan])}`).filter(Boolean).join(" ");
+  const olcumNoktalari = veri.map((v, i) => v.deger == null ? null : [X(i), Y(v.deger)]).filter(Boolean);
+  if (olcumNoktalari.length > 1) {
+    const taban = H - alt;
+    el("polygon", { class: "alan", points: `${olcumNoktalari[0][0]},${taban} ` +
+      olcumNoktalari.map(n => n.join(",")).join(" ") + ` ${olcumNoktalari.at(-1)[0]},${taban}` }, svg);
+  }
   el("polyline", { points: cizgi("beklenen"), class: "beklenen" }, svg);
   el("polyline", { points: cizgi("deger"), class: "olcum" }, svg);
   yazi(svg, W - 4, H - 4, `son ${veri.length} sn · ${birim}`, "eksen", { "text-anchor": "end" });
@@ -403,7 +512,7 @@ function baglan() {
   ws.onmessage = e => { durum = JSON.parse(e.data); if (durum.ikizler) guncelle(); };
   ws.onclose = () => {
     const bag = document.getElementById("baglanti");
-    bag.textContent = "SUNUCU YOK"; bag.classList.add("kotu");
+    bag.textContent = "SUNUCU YOK"; bag.classList.add("kotu"); bag.classList.remove("canli");
     setTimeout(baglan, 2000);
   };
 }

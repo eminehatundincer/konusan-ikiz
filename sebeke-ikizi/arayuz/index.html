@@ -8,37 +8,44 @@
 </head>
 <body>
 <header>
-  <div class="baslik">
-    <strong>SU ŞEBEKESİ DİJİTAL İKİZİ</strong>
-    <span class="alt">Pompa istasyonu, depo ve 5 mahalle bölgesi</span>
+  <div class="marka">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C16 3 6 14.5 6 20.5A10 10 0 0 0 26 20.5C26 14.5 16 3 16 3Z" fill="#3aa0ff"/>
+      <path d="M11 21a5 5 0 0 0 5 5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    <div><strong>Su Şebekesi Dijital İkizi</strong><span>Pompa istasyonu · depo · 5 mahalle bölgesi</span></div>
   </div>
-  <div class="durum-cubugu">
-    <div class="kutu"><span class="etiket">SİM. SAATİ</span><span id="sim-saat" class="deger">--:--</span></div>
-    <div class="kutu"><span class="etiket">DITTO</span><span id="baglanti" class="deger">bekleniyor</span></div>
-    <div class="kutu"><span class="etiket">AKTİF ALARM</span><span id="alarm-sayisi" class="deger">0</span></div>
+  <div class="kpi-satiri">
+    <div class="kpi genel" id="kpi-genel"><span class="kpi-etiket">Şebeke durumu</span><span class="kpi-deger" id="genel-durum">bekleniyor</span></div>
+    <div class="kpi"><span class="kpi-etiket">Saat (simülasyon)</span><span class="kpi-deger" id="sim-saat">--:--</span></div>
+    <div class="kpi"><span class="kpi-etiket">Depo doluluğu</span><span class="kpi-deger" id="kpi-depo">–</span><div class="cubuk"><i id="kpi-depo-cubuk"></i></div></div>
+    <div class="kpi"><span class="kpi-etiket">Şehre giden su</span><span class="kpi-deger" id="kpi-debi">–</span></div>
+    <div class="kpi"><span class="kpi-etiket">Çalışan pompa</span><span class="kpi-deger" id="kpi-pompa">–</span></div>
+    <div class="kpi"><span class="kpi-etiket">Veri bağlantısı</span><span class="kpi-deger" id="baglanti">bekleniyor</span></div>
   </div>
 </header>
 
 <main>
   <section class="panel harita-panel">
-    <div class="panel-baslik">ŞEBEKE ŞEMASI <span class="ipucu">Ayrıntı için bir varlığa tıklayın</span></div>
+    <div class="panel-baslik"><span class="ikon">🗺️</span>Şebeke haritası <span class="ipucu">Kartlarda büyük sayı sahadaki ölçüm, turuncu “ikiz” sayısı ikizin beklentisi. Ayrıntı için tıklayın.</span></div>
     <svg id="harita" viewBox="0 170 1260 780" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="lejant">
-      <span><i class="l-calisiyor"></i>Pompa çalışıyor</span>
-      <span><i class="l-durdu"></i>Pompa durdu</span>
-      <span><i class="l-uyari"></i>Uyarı</span>
-      <span><i class="l-kritik"></i>Kritik</span>
-      <span><i class="l-bayat"></i>Veri yok / şüpheli</span>
+      <span><i class="nokta normal"></i>Normal</span>
+      <span><i class="nokta uyari"></i>Beklenenden farklı</span>
+      <span><i class="nokta kritik"></i>Sınır dışı</span>
+      <span><i class="nokta bayat"></i>Veri gelmiyor</span>
+      <i class="ayrac"></i>
+      <span><i class="pompa-ikon acik"></i>Pompa çalışıyor</span>
+      <span><i class="pompa-ikon"></i>Pompa durdu</span>
+      <span><i class="su-cizgi"></i>Akan su (akış yönünde)</span>
     </div>
   </section>
 
   <aside>
     <section class="panel alarm-panel">
-      <div class="panel-baslik">ALARMLAR</div>
-      <ul id="alarmlar"><li class="bos">Aktif alarm yok</li></ul>
+      <div class="panel-baslik"><span class="ikon">🔔</span>Alarmlar <span id="alarm-sayisi" class="sayac">0</span></div>
+      <ul id="alarmlar"><li class="bos">✓ Aktif alarm yok</li></ul>
     </section>
     <section class="panel asistan-panel">
-      <div class="panel-baslik">YAPAY ZEKÂ ASİSTANI <button id="yeni-konusma" class="baslik-dugme" type="button">Yeni konuşma</button></div>
+      <div class="panel-baslik"><span class="ikon">✨</span>Yapay zekâ asistanı <button id="yeni-konusma" class="baslik-dugme" type="button">Yeni konuşma</button></div>
       <div id="oneriler"></div>
       <div id="sohbet" class="asistan-govde">
         <div class="karsilama">
@@ -58,14 +65,14 @@
   </aside>
 
   <section class="panel detay-panel">
-    <div class="panel-baslik">VARLIK AYRINTISI <span id="detay-ad" class="ipucu"></span></div>
+    <div class="panel-baslik"><span class="ikon">📈</span>Varlık ayrıntısı <span id="detay-ad" class="ipucu"></span></div>
     <div class="detay-govde">
       <div class="detay-sol">
         <table id="detay-tablo"><tr><td class="bos">Haritadan bir varlık seçin.</td></tr></table>
       </div>
       <div class="trend">
         <svg id="trend" viewBox="0 0 640 200" preserveAspectRatio="none"></svg>
-        <div class="trend-lejant"><span class="t-olcum">━ ölçüm</span><span class="t-beklenen">┅ model beklentisi</span></div>
+        <div class="trend-lejant"><span class="t-olcum">━ sahadaki ölçüm</span><span class="t-beklenen">┅ ikizin beklentisi</span><span class="t-bosluk">▮ veri gelmeyen süre</span></div>
       </div>
     </div>
   </section>

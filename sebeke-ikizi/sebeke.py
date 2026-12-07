@@ -148,7 +148,7 @@ def ikiz_listesi():
 
 def harita():
     """Arayüzün çizeceği şebeke yerleşimi."""
-    dugumler = [{"id": d[0], "x": d[3], "y": d[4], "ad": d[5]} for d in DUGUMLER]
+    dugumler = [{"id": d[0], "x": d[3], "y": d[4], "ad": d[5], "kot": d[1]} for d in DUGUMLER]
     dugumler.append({"id": KAYNAK["ad"], "x": KAYNAK["x"], "y": KAYNAK["y"], "ad": "Kaynak (arıtma)"})
     dugumler.append({"id": TANK["ad"], "x": TANK["x"], "y": TANK["y"], "ad": "Depo T1"})
     borular = [{"id": b[0], "a": b[1], "b": b[2]} for b in BORULAR]

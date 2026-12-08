@@ -4,7 +4,7 @@ Dijital ikizlere bağlanan yapay zekâ ajanlarının **veri tazeliğini** (bayat
 
 Türkiye'de kurumlar dijital ikizleri yapay zekâya bağlamaya başladı (ör. İSKİ AI, 2030 Ulusal Akıllı Şehirler Stratejisi). Bu repo şu soruyu soruyor: *Bir sensör sustuğunda, ikize bağlı yapay zekâ bunu fark ediyor mu ve ona verilen araçların tasarımı bunu nasıl etkiliyor?*
 
-**▶ Canlı demo: [eminehatundincer.github.io/konusan-ikiz](https://eminehatundincer.github.io/konusan-ikiz/)** (kurulum gerektirmez)  
+**▶ Canlı demo: [eminehatundincer.github.io/konusan-ikiz](https://eminehatundincer.github.io/konusan-ikiz/)**  
 **📝 Medium yazısı: [Türkiye'de Dijital İkiz: Şehirler, Fabrikalar ve Görünmeyen Bir Risk](https://medium.com/@eminehatundincer6464/t%C3%BCrkiyede-dijital-i%CC%87kiz-%C5%9Fehirler-fabrikalar-ve-g%C3%B6r%C3%BCnmeyen-bir-risk-f83ddff2e213)**
 
 ![Su şebekesi dijital ikizinin SCADA arayüzü](docs/img/sebeke_arayuz.png)

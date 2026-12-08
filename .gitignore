@@ -15,3 +15,6 @@ GUNLUK.md
 
 # Demo kaydının ham hali (depoda sıkıştırılmışı var: kareler.jsonl.gz)
 sebeke-ikizi/demo/kayit/kareler.jsonl
+
+# Çalışma sırasında oluşan yerel dosyalar (makineye özgü yollar içerir)
+sebeke-ikizi/veri/

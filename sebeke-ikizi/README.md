@@ -2,7 +2,8 @@
 
 Pompa istasyonu, depo ve beş mahalle bölgesinden oluşan küçük bir içme suyu şebekesinin dijital ikizi. Gerçek tesislerdeki gibi sahadan MQTT ile veri toplar, ikizi Eclipse Ditto'da tutar, kendi hidrolik modeliyle "olması gereken" değerleri hesaplar ve sapmaları bir SCADA arayüzünde gösterir.
 
-**▶ Canlı demo: [eminehatundincer.github.io/konusan-ikiz](https://eminehatundincer.github.io/konusan-ikiz/)** (kurulum gerektirmez; kaydedilmiş bir simülasyon günü oynatılır)
+**▶ Canlı demo: [eminehatundincer.github.io/konusan-ikiz](https://eminehatundincer.github.io/konusan-ikiz/)** (kurulum gerektirmez; kaydedilmiş bir simülasyon günü oynatılır)  
+**📝 Medium yazısı: [Türkiye'de Dijital İkiz: Şehirler, Fabrikalar ve Görünmeyen Bir Risk](https://medium.com/@eminehatundincer6464/t%C3%BCrkiyede-dijital-i%CC%87kiz-%C5%9Fehirler-fabrikalar-ve-g%C3%B6r%C3%BCnmeyen-bir-risk-f83ddff2e213)**
 
 ![SCADA arayüzü](../docs/img/sebeke_arayuz.png)
 

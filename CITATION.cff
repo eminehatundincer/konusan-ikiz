@@ -1,15 +1,26 @@
 cff-version: 1.2.0
 message: "Bu çalışmayı kullanırsanız lütfen aşağıdaki şekilde atıf yapın."
-title: "Konuşan Dijital İkiz: Yapay zekâ ajanlarının bayat sensör verisini fark etmesi üzerine bir pilot çalışma"
+title: "Konuşan Dijital İkiz: Dijital ikize bağlı yapay zekâ asistanlarında veri tazeliği"
+abstract: >-
+  Bir içme suyu şebekesinin dijital ikizine (Eclipse Ditto, MQTT, WNTR/EPANET)
+  Model Context Protocol üzerinden bağlanan bir LLM asistanının bayat ve takılı
+  sensör verisine verdiği tepkiyi ölçen açık kaynak bir çalışma. Kontrollü
+  deneyde veri tazeliği bilgisinin dört sunuluş biçimi, dört koşulda 80
+  denemeyle karşılaştırılmış; cevaplar kör bir LLM hakemi ile puanlanıp insan
+  denetimiyle doğrulanmıştır. Sonuçlar ön bulgu niteliğindedir.
 authors:
   - family-names: "Dinçer"
     given-names: "Emine Hatun"
-version: 0.1.0
-date-released: 2026-12-06
+version: 0.2.0
+date-released: 2026-12-08
 license: MIT
+repository-code: "https://github.com/eminehatundincer/konusan-ikiz"
+url: "https://eminehatundincer.github.io/konusan-ikiz/"
 keywords:
   - digital twin
+  - water distribution network
   - model context protocol
   - LLM agents
   - data freshness
+  - stale data
   - Eclipse Ditto
